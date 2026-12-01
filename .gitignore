@@ -1,0 +1,12 @@
+node_modules/
+.DS_Store
+.env
+.env.*
+.preview/
+__pycache__/
+work/
+outputs/
+media-uploads/
+test-results/
+playwright-report/
+*.bundle

@@ -1,0 +1,55 @@
+body.team-page {
+  height: auto;
+  min-height: 100dvh !important;
+  overflow: auto;
+  display: flex !important;
+  flex-direction: column;
+  background: var(--app-bg);
+  font: 14px/1.7 var(--font);
+}
+.team-page .shadow-sm {
+  box-shadow: none;
+}
+.team-page .border-slate-200 {
+  border-color: var(--border);
+}
+.team-page .bg-teal-700 {
+  background: var(--accent);
+}
+.team-page .text-teal-700,
+.team-page .text-teal-800,
+.team-page .text-teal-600 {
+  color: var(--accent);
+}
+.team-page .bg-teal-50,
+.team-page [class*="bg-teal-50/"] {
+  background: var(--accent-bg);
+}
+.team-page .border-teal-200 {
+  border-color: #e2ddef;
+}
+.team-page .text-xs {
+  font-size: 14px;
+}
+.team-page [class*="text-[10px]"],
+.team-page [class*="text-[11px]"],
+.team-page [class*="text-[9px]"] {
+  font-size: 12px;
+}
+.team-page input:not([type="checkbox"]),
+.team-page select,
+.team-page button {
+  min-height: 32px;
+}
+.team-page h2 {
+  font-size: 18px;
+}
+.team-page header h1 {
+  font-size: 18px;
+}
+.team-page .rounded-2xl {
+  border-radius: var(--radius);
+}
+.team-page .bg-emerald-600 {
+  background: var(--success);
+}
