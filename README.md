@@ -1,3 +1,9 @@
+# QICAI Studio V3.0
+
+当前为独立 V3 开发版本，未部署。运行 `python3 preview.py --port 5180`，打开 http://127.0.0.1:5180/ 。
+
+详见 [V3 交付与验收](docs/V3-DELIVERY.md) 及 [架构与维护](docs/V3-ARCHITECTURE.md)。原界面保留为 `v2.html`，原版本说明如下。
+
 # QICAI Studio · 七彩慈善内容工作台
 
 这是 G13「七乐融融」项目团队共同开发成果的独立脱敏发布候选副本。原项目面向兴隆县七彩慈善发展中心；仓库托管账号不代表个人独立开发。来源及版权说明见 [ATTRIBUTION.md](ATTRIBUTION.md)，第三方许可见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。

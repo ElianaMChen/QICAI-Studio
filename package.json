@@ -1,10 +1,11 @@
 {
   "name": "qicai-charity-workspace",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "private": true,
   "scripts": {
     "build:css": "tailwindcss -c tailwind.config.cjs -i assets/utilities.input.css -o assets/vendor/utilities.css --minify",
-    "test": "node --test tests/*.test.cjs"
+    "test": "node --test tests/*.test.cjs",
+    "test:dom": "node tests/v3-dom.cjs"
   },
   "devDependencies": {
     "tailwindcss": "3.4.17"
