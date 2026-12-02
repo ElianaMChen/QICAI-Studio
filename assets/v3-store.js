@@ -51,6 +51,10 @@ window.V3Store = (() => {
         ].every((k) => Array.isArray(s[k]))
       )
         throw Error("本机数据格式异常，未覆盖原数据。请先导出备份再修复。");
+      const before = JSON.stringify(s);
+      V3.migrate(s);
+      if (before !== JSON.stringify(s))
+        localStorage.setItem(key, JSON.stringify(s));
       return s;
     },
     save(s) {
