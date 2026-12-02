@@ -10,3 +10,5 @@ media-uploads/
 test-results/
 playwright-report/
 *.bundle
+
+dist/

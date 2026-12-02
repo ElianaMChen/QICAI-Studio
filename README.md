@@ -1,6 +1,6 @@
 # QICAI Studio V3.0
 
-当前为独立 V3 开发版本，未部署。运行 `python3 preview.py --port 5180`，打开 http://127.0.0.1:5180/ 。
+当前为独立 V3 开发版本。公开预览将发布到 `/QICAI-Studio/v3/`，V2 根站保持原样。运行 `python3 preview.py --port 5180`，打开 http://127.0.0.1:5180/ 。
 
 详见 [V3 交付与验收](docs/V3-DELIVERY.md) 及 [架构与维护](docs/V3-ARCHITECTURE.md)。原界面保留为 `v2.html`，原版本说明如下。
 
@@ -10,7 +10,7 @@
 
 原始来源：https://github.com/1845452331-cell/Workbench-for-qicaiCharity
 
-基于本地冻结版 `v2.0.0-rc.1` / `ee5435b24b1f10d43d63dff3c05dddeec351f9f2`。本副本使用新的独立提交历史，不包含原始 Git 历史；不是原始冻结提交的原样镜像。公开授权与发布仍待团队确认。
+基于本地冻结版 `v2.0.0-rc.1` / `ee5435b24b1f10d43d63dff3c05dddeec351f9f2`。本副本使用新的独立提交历史，不包含原始 Git 历史；不是原始冻结提交的原样镜像。本次按仓库所有者明确授权上传脱敏 V3 源码和公开预览。
 
 ## 本地运行
 
@@ -45,6 +45,6 @@ python3 preview.py --port 5180
 
 ## 静态部署
 
-发布包只包含 HTML、编译 CSS、业务脚本、SVG 与第三方许可、来源说明，不包含内部资料、测试目录、Git 元数据或本机运行文件。不要把项目根目录整体作为线上发布目录；应使用审核通过的静态文件包，部署到独立的 `gh-pages` 分支。上传及启用 GitHub Pages 均需完成团队公开授权后执行。
+发布包只包含 HTML、编译 CSS、业务脚本、SVG 与第三方许可、来源说明，不包含内部资料、测试目录、Git 元数据或本机运行文件。不要把项目根目录整体作为线上发布目录；使用 `node scripts/build.cjs` 生成经过允许清单筛选的 dist/，仅将其添加到既有 Pages 源分支的 v3/ 子目录；不修改根站文件或 Pages 设置。
 
 更详细的范围见 [PUBLICATION.md](PUBLICATION.md)，剪映研究见 [技术研究](docs/JIANYING-FEASIBILITY.md)。
