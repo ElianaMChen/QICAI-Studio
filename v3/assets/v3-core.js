@@ -16,14 +16,14 @@
       id: "school",
       name: "我要上学",
       icon: "graduation-cap",
-      types: ["阳光小屋", "毕业季", "游学活动"],
+      types: ["阳光小屋", "毕业季活动", "核实走访"],
       color: "amber",
     },
     {
       id: "elder",
       name: "关爱老人",
       icon: "heart-handshake",
-      types: ["福满院饺子宴", "村书记采访", "村民介绍", "慰问与物资帮扶"],
+      types: ["福满院饺子宴", "村书记采访", "村名介绍", "慰问与物资帮扶"],
       color: "green",
     },
   ];
@@ -46,9 +46,15 @@
   function empty() {
     return {
       version: 3,
+      taxonomyRevision: 2,
       activityTypes: categories.flatMap((c) =>
         c.types.map((name, i) => ({
-          id: c.id + "-" + i,
+          id:
+            c.id === "school" && i === 2
+              ? "school-verification-visit"
+              : c.id === "elder" && i === 2
+                ? "elder-village-name"
+                : c.id + "-" + i,
           categoryId: c.id,
           name,
         })),
@@ -59,6 +65,61 @@
       reviews: [],
       publishes: [],
       distributions: [],
+    };
+  }
+  // Rename-only changes keep IDs. Semantic replacements get new IDs; old
+  // activities, facts, media, task text and review/publication snapshots stay intact.
+  function migrate(s) {
+    if ((s.taxonomyRevision || 0) >= 2) return s;
+    for (const [id, name, categoryId] of [
+      ["school-2", "游学活动", "school"],
+      ["elder-2", "村民介绍", "elder"],
+    ]) {
+      let old = s.activityTypes.find((t) => t.id === id);
+      if (!old && s.activities.some((a) => a.typeId === id)) {
+        old = { id, name, categoryId };
+        s.activityTypes.push(old);
+      }
+      if (old && !old.custom) Object.assign(old, { legacy: true });
+    }
+    for (const fresh of empty().activityTypes) {
+      const existing = s.activityTypes.find((t) => t.id === fresh.id);
+      if (!existing) s.activityTypes.push(fresh);
+      else if (!existing.custom) Object.assign(existing, fresh);
+    }
+    s.taxonomyRevision = 2;
+    return s;
+  }
+  function creativeBrief(a) {
+    if (a.typeId === "school-verification-visit")
+      return {
+        topic: "围绕已确认事实记录本次活动",
+        visual:
+          "通用拍摄指导：经同意后记录活动环境、过程与已核实资料；避免暴露受访者隐私。",
+        question:
+          "通用采访建议：哪些信息已经确认？依据是什么？还有哪些信息待补充？",
+        articleTopic: "通用活动纪实：活动背景 → 已确认事实与出处 → 待补充信息",
+      };
+    if (a.typeId === "elder-village-name")
+      return {
+        topic: "一个村名的来源与地方记忆",
+        visual:
+          "拍摄指导：记录村名标识、村庄环境及经许可的资料；以地名为主线，不制作村民个人介绍。",
+        question:
+          "村名的写法和由来有哪些可核查出处？不同说法能否找到文献或记录佐证？",
+        articleTopic:
+          "村名介绍：村名写法 → 有出处的由来与地方记忆 → 资料来源及待核实说法",
+      };
+    return {
+      topic:
+        a.categoryId === "elder"
+          ? "一餐饭里的人与故事"
+          : a.categoryId === "school"
+            ? "从一个学习空间看改变"
+            : "跟随一位志愿者",
+      visual: "",
+      question: "",
+      articleTopic: "活动纪实：背景 → 现场事实 → 资料与致谢",
     };
   }
   function task(activityId, kind) {
@@ -202,6 +263,9 @@
   }
   function template(a) {
     return [
+      ...(a.typeId === "elder-village-name"
+        ? [{ id: C.uid("block"), type: "heading", text: "村名与资料出处" }]
+        : []),
       {
         id: C.uid("block"),
         type: "paragraph",
@@ -221,6 +285,8 @@
     videoSteps,
     articleSteps,
     empty,
+    migrate,
+    creativeBrief,
     task,
     invalidate,
     reviewIssues,

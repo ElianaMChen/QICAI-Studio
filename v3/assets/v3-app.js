@@ -186,7 +186,7 @@
       (!cat
         ? `<div class="grid three">${D.categories.map((c) => `<button class="card category ${c.color}" data-action="category" data-id="${c.id}"><span class="symbol">${icon(c.icon)}</span><h2>${c.name}</h2><p>${c.types.join(" · ")}<br>支持自定义活动类型</p></button>`).join("")}</div>`
         : `<div class="actions">${btn("← 返回三大分类", "categories")} ${badge(cat.name, "green")}</div><div class="section-title"><h2>选择活动类型</h2>${btn("+ 自定义活动类型", "new-type")}</div><div class="grid three">${data.activityTypes
-            .filter((t) => t.categoryId === category)
+            .filter((t) => t.categoryId === category && !t.legacy)
             .map(
               (t) =>
                 `<button class="card category ${cat.color}" style="min-height:100px" data-action="type" data-id="${t.id}"><h2>${esc(t.name)}</h2><p>${data.activities.filter((a) => a.typeId === t.id).length} 个具体活动 ${icon("arrow-right")}</p></button>`,
@@ -202,7 +202,7 @@
     );
   }
   function activityList(list, create = false) {
-    return `<div class="section-title"><h2>${create ? "选择或新建具体活动" : "活动资料库"}</h2>${create ? btn("+ 新建具体活动", "new-activity", "primary") : btn("选择项目与活动", "nav-projects")}</div><div class="grid two">${list.map((a) => `<div class="card"><div class="actions">${badge(D.categories.find((c) => c.id === a.categoryId)?.name)}${badge(data.activityTypes.find((t) => t.id === a.typeId)?.name)}</div><h2 style="margin-top:18px">${esc(a.name)}</h2><p>${esc(a.date || "日期待补充")} · ${esc(a.location || "地点待补充")}</p><p>${assets(a).length} 份素材 · ${a.facts.length} 条活动事实</p>${btn("进入共享资料库 →", "activity", "", `data-id="${a.id}"`)}</div>`).join("") || `<div class="card">${empty("暂无活动实例", "请先新建本次活动，再整理资料与创作。")}</div>`}</div>`;
+    return `<div class="section-title"><h2>${create ? "选择或新建具体活动" : "活动资料库"}</h2>${create ? btn("+ 新建具体活动", "new-activity", "primary") : btn("选择项目与活动", "nav-projects")}</div><div class="grid two">${list.map((a) => `<div class="card"><div class="actions">${badge(D.categories.find((c) => c.id === a.categoryId)?.name)}${badge((data.activityTypes.find((t) => t.id === a.typeId)?.name || "") + (data.activityTypes.find((t) => t.id === a.typeId)?.legacy ? "（历史类型）" : ""))}</div><h2 style="margin-top:18px">${esc(a.name)}</h2><p>${esc(a.date || "日期待补充")} · ${esc(a.location || "地点待补充")}</p><p>${assets(a).length} 份素材 · ${a.facts.length} 条活动事实</p>${btn("进入共享资料库 →", "activity", "", `data-id="${a.id}"`)}</div>`).join("") || `<div class="card">${empty("暂无活动实例", "请先新建本次活动，再整理资料与创作。")}</div>`}</div>`;
   }
   function factView(a) {
     return a.facts.length
@@ -226,7 +226,7 @@
         "短视频与公众号共用此活动资料；修改资料会使既有审核需要重做。",
         btn("编辑基础信息", "edit-activity"),
       ) +
-      `<div class="card"><div class="actions">${badge(D.categories.find((c) => c.id === a.categoryId)?.name, "green")}${badge(data.activityTypes.find((t) => t.id === a.typeId)?.name)}</div><p>${esc(a.date || "日期待补充")} · ${esc(a.location || "地点待补充")}</p><p>${esc(a.info || "基本信息待补充")}</p><span class="id">${a.id}</span></div><div class="section-title"><h2>活动事实与出处</h2>${btn("+ 添加事实", "new-fact")}</div><div class="card">${factView(a)}</div><div class="section-title"><h2>共享素材库 <small> / ${assets(a).length} 份</small></h2><div class="actions">${btn("添加采访 / 授权 / 补充资料", "new-note")}${btn(icon("upload") + " 上传图片 / 视频", "upload", "", `data-activity="${a.id}"`)}</div></div>${assetCards(a)}<div class="notice">文件只保存在当前浏览器 IndexedDB，不会上传云端。单文件限 100 MB；浏览器清理数据、无痕模式或更换设备可能丢失资料，请定期导出本机备份。</div><div class="actions">${btn("开始短视频六步创作", "create-task", "primary", `data-kind="video"`)}${btn("开始公众号六步创作", "create-task", "", `data-kind="article"`)}</div>`
+      `<div class="card"><div class="actions">${badge(D.categories.find((c) => c.id === a.categoryId)?.name, "green")}${badge((data.activityTypes.find((t) => t.id === a.typeId)?.name || "") + (data.activityTypes.find((t) => t.id === a.typeId)?.legacy ? "（历史类型）" : ""))}</div><p>${esc(a.date || "日期待补充")} · ${esc(a.location || "地点待补充")}</p><p>${esc(a.info || "基本信息待补充")}</p><span class="id">${a.id}</span></div><div class="section-title"><h2>活动事实与出处</h2>${btn("+ 添加事实", "new-fact")}</div><div class="card">${factView(a)}</div><div class="section-title"><h2>共享素材库 <small> / ${assets(a).length} 份</small></h2><div class="actions">${btn("添加采访 / 授权 / 补充资料", "new-note")}${btn(icon("upload") + " 上传图片 / 视频", "upload", "", `data-activity="${a.id}"`)}</div></div>${assetCards(a)}<div class="notice">文件只保存在当前浏览器 IndexedDB，不会上传云端。单文件限 100 MB；浏览器清理数据、无痕模式或更换设备可能丢失资料，请定期导出本机备份。</div><div class="actions">${btn("开始短视频六步创作", "create-task", "primary", `data-kind="video"`)}${btn("开始公众号六步创作", "create-task", "", `data-kind="article"`)}</div>`
     );
   }
   function assetCards(a) {
@@ -270,7 +270,7 @@
   }
   function videoStep(t, a) {
     if (t.step === 0)
-      return `<div class="grid two"><div class="card"><h2>创新选题</h2><p>推荐方向来自项目类别与通用创作结构，不是外部热榜或实时视频分析。</p><div class="actions">${["org", "school", "elder"].includes(a.categoryId) ? btn(a.categoryId === "elder" ? "一餐饭里的人与故事" : a.categoryId === "school" ? "从一个学习空间看改变" : "跟随一位志愿者", "topic-template") : ""}${btn("活动中的一个细节", "topic-detail")}</div>${field("自定义选题", "task", "topic", t.topic, "textarea")}</div><div class="card"><h2>爆款雷达 · 文本结构参考</h2>${badge("本地规则辅助 · 外部检索未接入", "amber")}<p>仅支持你提供的字幕或内容描述。视频链接本身无法读取。</p>${field("参考文案 / 视频字幕", "task", "reference", t.reference, "textarea")}${btn("按输入文本拆解", "analyze")}<div id="analysis-result">${esc(t.analysis || "")}</div></div></div>`;
+      return `<div class="grid two"><div class="card"><h2>创新选题</h2><p>推荐方向来自项目类别与通用创作结构，不是外部热榜或实时视频分析。</p><div class="actions">${["org", "school", "elder"].includes(a.categoryId) ? btn(esc(D.creativeBrief(a).topic), "topic-template") : ""}${btn("活动中的一个细节", "topic-detail")}</div>${field("自定义选题", "task", "topic", t.topic, "textarea")}</div><div class="card"><h2>爆款雷达 · 文本结构参考</h2>${badge("本地规则辅助 · 外部检索未接入", "amber")}<p>仅支持你提供的字幕或内容描述。视频链接本身无法读取。</p>${field("参考文案 / 视频字幕", "task", "reference", t.reference, "textarea")}${btn("按输入文本拆解", "analyze")}<div id="analysis-result">${esc(t.analysis || "")}</div></div></div>`;
     if (t.step === 1)
       return `<div class="section-title"><div><h2>可编辑镜头清单</h2><p>每个镜头有稳定 ID；现场拍摄后可直接上传或绑定活动素材。</p></div>${btn("+ 添加镜头", "new-shot", "primary")}</div>${
         t.shots
@@ -991,12 +991,7 @@
         break;
       case "topic-template":
         touch(t);
-        t.topic =
-          a.categoryId === "elder"
-            ? "一餐饭里的人与故事"
-            : a.categoryId === "school"
-              ? "从一个学习空间看改变"
-              : "跟随一位志愿者";
+        t.topic = D.creativeBrief(a).topic;
         break;
       case "topic-detail":
         touch(t);
@@ -1020,8 +1015,8 @@
           id: C.uid("shot"),
           assetIds: [],
           primaryAssetId: null,
-          visual: "",
-          question: "",
+          visual: D.creativeBrief(a).visual,
+          question: D.creativeBrief(a).question,
           duration: 4,
           sourceStart: 0,
           narration: "",
@@ -1053,7 +1048,7 @@
         break;
       case "article-topic":
         touch(t);
-        t.topic = "活动纪实：背景 → 现场事实 → 资料与致谢";
+        t.topic = D.creativeBrief(a).articleTopic;
         break;
       case "article-template":
         if (t.article.blocks.length)
@@ -1331,6 +1326,7 @@
               await S.file("put", x.id, f);
               written.push(x.id);
             }
+            D.migrate(restored);
             S.save(restored);
             data = restored;
             $("#dialog").close();
