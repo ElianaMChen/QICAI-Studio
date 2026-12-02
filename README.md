@@ -1,6 +1,8 @@
 # QICAI Studio V3.0
 
-当前为独立 V3 开发版本。公开预览将发布到 `/QICAI-Studio/v3/`，V2 根站保持原样。运行 `python3 preview.py --port 5180`，打开 http://127.0.0.1:5180/ 。
+当前为独立 V3 开发版本。公开预览：[打开 V3](https://elianamchen.github.io/QICAI-Studio/v3/)，V2 根站保持原样。运行 `python3 preview.py --port 5180`，打开 http://127.0.0.1:5180/ 。
+
+部署与公网检查见 [线上验收记录](docs/V3-ONLINE-ACCEPTANCE.md)。
 
 详见 [V3 交付与验收](docs/V3-DELIVERY.md) 及 [架构与维护](docs/V3-ARCHITECTURE.md)。原界面保留为 `v2.html`，原版本说明如下。
 
