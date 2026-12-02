@@ -9,7 +9,8 @@ fs.rmSync(out,{recursive:true,force:true});fs.mkdirSync(out,{recursive:true});
 for(const file of list){const target=path.join(out,file);fs.mkdirSync(path.dirname(target),{recursive:true});fs.copyFileSync(path.join(root,file),target);}
 for(const file of ['index.html','v2.html','team-planner.html']){
  const text=fs.readFileSync(path.join(out,file),'utf8');
- for(const m of text.matchAll(/(?:src|href)=["']([^"'#?]+)["']/g)){
+ for(const m of text.matchAll(/(?:src|href)=["']([^"'#]+)["']/g)){
+  m[1] = m[1].split('?')[0];
   if(/^(?:https?:|data:|mailto:|tel:|\/\/)/.test(m[1]))continue;
   if(m[1].startsWith('/'))throw Error('Absolute asset path would break project subpath: '+m[1]);
   if(!fs.existsSync(path.join(out,m[1])))throw Error('Missing static dependency: '+m[1]);

@@ -20,4 +20,4 @@
 
 26 项单元测试全部通过。原 A–E DOM 集成测试通过。新增 DOM 回归验证旧本机状态迁移、重复加载和原 IndexedDB 文件字节保留，并通过两种新类型的实例创建、短视频选题/拍摄/事实脚本、公众号选题/模板编辑操作。
 
-静态构建通过；V2 根站不修改。预览更新只更新 public-preview/v3/ 中的 v3-app.js、v3-core.js、v3-store.js 及构建校验清单。
+静态构建通过；V2 根站不修改。预览更新只更新 public-preview/v3/ 中的 v3-app.js、v3-core.js、v3-store.js 、入口 HTML 资源版本号及构建校验清单。
