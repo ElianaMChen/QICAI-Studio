@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>G13 七乐融融队 · 个人任务统计与空闲排程交互台</title>
+  <link rel="stylesheet" href="assets/vendor/utilities.css" />
+  <script src="assets/vendor/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+    }
+    .slot-cell {
+      transition: all 0.16s ease;
+    }
+    .slot-free {
+      background: linear-gradient(135deg, #ECFDF5 0%, #F0FDFA 100%);
+      border-color: #34D399;
+    }
+    .slot-busy {
+      background-color: #FFFFFF;
+      border-color: #E2E8F0;
+    }
+    .slot-busy:hover {
+      border-color: #94A3B8;
+      background-color: #F8FAFC;
+    }
+    .slot-selected-target {
+      box-shadow: 0 0 0 2px #0F766E;
+    }
+    .scrollbar-thin::-webkit-scrollbar { height: 6px; width: 6px; }
+    .scrollbar-thin::-webkit-scrollbar-track { background: #F1F5F9; border-radius: 4px; }
+    .scrollbar-thin::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 4px; }
+  </style>
+<link rel="stylesheet" href="assets/workspace.css"><link rel="stylesheet" href="assets/team-theme.css"><link rel="icon" href="assets/favicon.svg" type="image/svg+xml"></head>
+<body class="team-page min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-teal-700 text-white flex items-center justify-center shadow-sm shrink-0">
+          <i data-lucide="calendar-check-2" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight">G13 七乐融融队 · 个人任务与排程交互台</h1>
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-teal-50 text-teal-800 border border-teal-200">公开副本 · 无团队数据</span>
+          </div>
+          <p class="text-xs text-slate-500 mt-0.5">页面结构与排程代码保留，团队名单及内部排程不随公开副本发布。</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <a href="./index.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 transition">
+          <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+          <span>返回七彩慈善工作台</span>
+        </a>
+        <button type="button" id="btn-copy-report" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 shadow-sm transition">
+          <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+          <span>复制我的排期汇报</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
+
+    <!-- Member Lookup Bar -->
+    <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="flex-1 max-w-xl">
+          <label for="member-input" class="block text-xs font-semibold text-slate-700 mb-1.5">成员查询（公开副本不提供成员名单）</label>
+          <div class="relative flex gap-2">
+            <div class="relative flex-1">
+              <i data-lucide="user-search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input id="member-input" type="text" placeholder="未载入成员数据" autocomplete="off"
+                class="w-full pl-9 pr-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100" />
+            </div>
+            <button type="button" id="btn-lookup" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-sm font-medium hover:bg-slate-800 transition shrink-0">
+              读取任务
+            </button>
+          </div>
+          <p id="lookup-hint" class="text-xs text-slate-500 mt-1.5">当前未载入团队名单，不提供实际成员查询或排程。</p>
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <span class="text-xs font-medium text-slate-500">快速切换成员：</span>
+          <div id="member-pills" class="flex flex-wrap gap-1.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Empty / Not Found State -->
+    <section id="empty-state" class="hidden bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center">
+      <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+        <i data-lucide="user-x" class="w-6 h-6"></i>
+      </div>
+      <h2 class="text-base font-bold text-slate-800">团队排程数据未公开</h2>
+      <p class="text-xs text-slate-500 mt-1">为保护团队信息，公开副本不含成员、任务或日程记录。原始排程功能与数据保留在授权的本地备份中。</p>
+    </section>
+
+    <!-- Main Dashboard Content -->
+    <div id="dashboard-content" class="space-y-5">
+
+      <!-- KPI Stats Row -->
+      <section class="grid grid-cols-2 lg:grid-cols-5 gap-3">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="flex items-center justify-between text-xs text-slate-500">
+            <span>认领工作包</span>
+            <i data-lucide="package" class="w-4 h-4 text-teal-600"></i>
+          </div>
+          <div id="stat-package" class="text-sm font-bold text-slate-900 mt-1.5 leading-snug">-</div>
+          <div id="stat-share" class="text-xs text-teal-700 font-medium mt-1">均等占比 ~20%</div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="flex items-center justify-between text-xs text-slate-500">
+            <span>主责 / 配合事项</span>
+            <i data-lucide="list-checks" class="w-4 h-4 text-indigo-600"></i>
+          </div>
+          <div class="flex items-baseline gap-1.5 mt-1.5">
+            <span id="stat-lead-count" class="text-2xl font-bold text-slate-900">0</span>
+            <span class="text-xs text-slate-500">主责</span>
+            <span class="text-slate-300">/</span>
+            <span id="stat-assist-count" class="text-lg font-bold text-slate-700">0</span>
+            <span class="text-xs text-slate-500">配合</span>
+          </div>
+          <div id="stat-done-summary" class="text-xs text-slate-500 mt-1">已完成 0 项</div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="flex items-center justify-between text-xs text-slate-500">
+            <span>独立交付物</span>
+            <i data-lucide="file-check-2" class="w-4 h-4 text-amber-600"></i>
+          </div>
+          <div class="flex items-baseline gap-1.5 mt-1.5">
+            <span id="stat-deliverable-count" class="text-2xl font-bold text-slate-900">0</span>
+            <span class="text-xs text-slate-500">项核心产出</span>
+          </div>
+          <div id="stat-reqs" class="text-xs text-slate-500 mt-1 truncate">-</div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="flex items-center justify-between text-xs text-slate-500">
+            <span>已选空闲时段</span>
+            <i data-lucide="clock" class="w-4 h-4 text-emerald-600"></i>
+          </div>
+          <div class="flex items-baseline gap-1.5 mt-1.5">
+            <span id="stat-free-slots" class="text-2xl font-bold text-emerald-700">0</span>
+            <span class="text-xs text-slate-500">个时段</span>
+          </div>
+          <div id="stat-scheduled-count" class="text-xs text-slate-500 mt-1">已排入 0 项任务</div>
+        </div>
+
+        <div class="col-span-2 lg:col-span-1 bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="flex items-center justify-between text-xs text-slate-500">
+            <span>最近截止 DDL</span>
+            <i data-lucide="alarm-clock" class="w-4 h-4 text-rose-600"></i>
+          </div>
+          <div id="stat-next-ddl" class="text-base font-bold text-rose-700 mt-1.5">-</div>
+          <div id="stat-backup" class="text-xs text-slate-500 mt-1 truncate">互备搭档：-</div>
+        </div>
+      </section>
+
+      <!-- Two Column Main Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+        <!-- Left Column: Member Profile + Task List -->
+        <div class="lg:col-span-5 space-y-4">
+
+          <!-- Package Overview Card -->
+          <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2">
+                  <h2 id="profile-name" class="text-base font-bold text-slate-900">-</h2>
+                  <span id="profile-skill" class="px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600">-</span>
+                </div>
+                <p id="profile-package-title" class="text-xs font-semibold text-teal-700 mt-1">-</p>
+              </div>
+              <span id="profile-duty-badge" class="hidden px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-50 text-amber-800 border border-amber-200 shrink-0"></span>
+            </div>
+
+            <div class="grid grid-cols-1 gap-2.5 text-xs">
+              <div class="bg-teal-50/60 border border-teal-100 rounded-xl p-3">
+                <div class="font-semibold text-teal-900 mb-1 flex items-center gap-1">
+                  <i data-lucide="target" class="w-3.5 h-3.5"></i> 主责内容
+                </div>
+                <p id="profile-lead-desc" class="text-slate-700 leading-relaxed">-</p>
+              </div>
+              <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3">
+                <div class="font-semibold text-slate-800 mb-1 flex items-center gap-1">
+                  <i data-lucide="handshake" class="w-3.5 h-3.5"></i> 配合与互备
+                </div>
+                <p id="profile-assist-desc" class="text-slate-600 leading-relaxed">-</p>
+              </div>
+            </div>
+
+            <div>
+              <div class="text-xs font-semibold text-slate-700 mb-1.5">独立交付物清单</div>
+              <ul id="profile-deliverables" class="space-y-1 text-xs text-slate-700"></ul>
+            </div>
+
+            <div>
+              <div class="text-xs font-semibold text-slate-700 mb-1.5">关联的核心差距对齐项</div>
+              <div id="profile-gaps" class="flex flex-wrap gap-1.5"></div>
+            </div>
+          </section>
+
+          <!-- Member Task List -->
+          <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div>
+                <h2 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+                  <i data-lucide="clipboard-list" class="w-4 h-4 text-teal-700"></i>
+                  我的任务明细（共 <span id="task-total-badge">0</span> 项）
+                </h2>
+                <p class="text-[11px] text-slate-500 mt-0.5">勾选可标记完成，点击「排入日程」可快速安排到右侧空闲时段</p>
+              </div>
+              <div class="flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg text-xs">
+                <button type="button" data-filter="all" class="task-filter-btn px-2 py-1 rounded-md bg-white text-slate-900 font-medium shadow-sm">全部</button>
+                <button type="button" data-filter="lead" class="task-filter-btn px-2 py-1 rounded-md text-slate-600">主责</button>
+                <button type="button" data-filter="assist" class="task-filter-btn px-2 py-1 rounded-md text-slate-600">配合</button>
+              </div>
+            </div>
+
+            <div id="task-list" class="space-y-2.5"></div>
+          </section>
+
+        </div>
+
+        <!-- Right Column: Free Time Picker & Schedule Planner -->
+        <div class="lg:col-span-7 space-y-4">
+          <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+            <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
+              <div>
+                <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                  <i data-lucide="calendar-clock" class="w-4 h-4 text-teal-700"></i>
+                  简易空闲时间选择 & 任务排程板
+                </h2>
+                <p class="text-xs text-slate-500 mt-0.5">
+                  第 1 步：点击格子切换 <span class="text-emerald-700 font-semibold">「我有空 ✓」</span>；
+                  第 2 步：点击「一键智能排期」或在空闲格子中直接挑选任务排入。
+                </p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" id="btn-auto-schedule" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition">
+                  <i data-lucide="wand-sparkles" class="w-3.5 h-3.5"></i>
+                  <span>一键智能排期</span>
+                </button>
+                <button type="button" id="btn-clear-schedule" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+                  <i data-lucide="eraser" class="w-3.5 h-3.5"></i>
+                  <span>清空排期</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Active Task Assignment Banner (when user clicks "排入日程" on a task) -->
+            <div id="assign-banner" class="hidden mb-3 px-3.5 py-2.5 rounded-xl bg-teal-50 border border-teal-300 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div class="text-teal-900 flex items-center gap-1.5">
+                <i data-lucide="mouse-pointer-click" class="w-4 h-4 text-teal-700 shrink-0"></i>
+                <span>正在安排任务：<strong id="assign-banner-title"></strong>（点击下方任意格子即可排入，未标空闲的格子会自动设为空闲）</span>
+              </div>
+              <button type="button" id="btn-cancel-assign" class="px-2 py-1 rounded-md bg-white border border-teal-200 text-teal-800 hover:bg-teal-100 font-medium">取消</button>
+            </div>
+
+            <!-- Quick Free-Time Presets -->
+            <div class="flex flex-wrap items-center gap-2 mb-3 text-xs">
+              <span class="text-slate-500 font-medium">快捷选空闲：</span>
+              <button type="button" data-preset="evenings" class="preset-btn px-2.5 py-1 rounded-full bg-slate-100 hover:bg-emerald-50 hover:text-emerald-800 text-slate-700 transition">每天晚间有空</button>
+              <button type="button" data-preset="afternoons" class="preset-btn px-2.5 py-1 rounded-full bg-slate-100 hover:bg-emerald-50 hover:text-emerald-800 text-slate-700 transition">每天下午+晚间有空</button>
+              <button type="button" data-preset="all-clear" class="preset-btn px-2.5 py-1 rounded-full bg-slate-100 hover:bg-rose-50 hover:text-rose-700 text-slate-600 transition">重置空闲格子</button>
+            </div>
+
+            <!-- 5-Day x 4-Slot Schedule Grid -->
+            <div class="overflow-x-auto scrollbar-thin pb-1">
+              <div class="min-w-[660px]">
+                <div class="grid grid-cols-6 gap-2 mb-2 text-center text-xs font-semibold text-slate-700">
+                  <div class="py-2 rounded-lg bg-slate-100 text-slate-500">时段 / 日期</div>
+                  <div class="py-2 rounded-lg bg-slate-100">未载入日期<span class="block text-[10px] font-normal text-teal-700">无团队数据</span></div>
+                  <div class="py-2 rounded-lg bg-slate-100">未载入日期<span class="block text-[10px] font-normal text-slate-500">无团队数据</span></div>
+                  <div class="py-2 rounded-lg bg-slate-100">未载入日期<span class="block text-[10px] font-normal text-amber-700">无团队数据</span></div>
+                  <div class="py-2 rounded-lg bg-slate-100">未载入日期<span class="block text-[10px] font-normal text-indigo-700">无团队数据</span></div>
+                  <div class="py-2 rounded-lg bg-slate-100">未载入日期<span class="block text-[10px] font-normal text-rose-700">无团队数据</span></div>
+                </div>
+                <div id="schedule-grid" class="space-y-2"></div>
+              </div>
+            </div>
+
+            <!-- Legend -->
+            <div class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+              <div class="flex flex-wrap items-center gap-3">
+                <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-100 border border-emerald-400 inline-block"></span> 已选空闲</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-white border border-slate-300 inline-block"></span> 忙碌/未选</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-100 border border-amber-400 inline-block"></span> 晚于任务 DDL 提醒</span>
+              </div>
+              <span class="text-slate-400">每日 22:00–23:00 为队内例行线上同步</span>
+            </div>
+          </section>
+
+          <!-- Generated Daily Sync Preview -->
+          <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+              <h3 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+                <i data-lucide="send" class="w-4 h-4 text-teal-700"></i>
+                我的个人日程与群同步预览（可直接复制到飞书群）
+              </h3>
+              <button type="button" id="btn-copy-report-inline" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium bg-teal-50 text-teal-800 border border-teal-200 hover:bg-teal-100 transition">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                <span>复制文本</span>
+              </button>
+            </div>
+            <pre id="sync-preview" class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs text-slate-700 whitespace-pre-wrap font-sans leading-relaxed max-h-64 overflow-y-auto scrollbar-thin"></pre>
+          </section>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-medium shadow-lg flex items-center gap-2">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+    <span id="toast-msg"></span>
+  </div>
+
+  <script>
+    const DAYS = [];
+
+    const SLOTS = [
+      { id: 'am', label: '上午', time: '09:00–12:00', endHour: 12 },
+      { id: 'pm', label: '下午', time: '14:00–18:00', endHour: 18 },
+      { id: 'eve', label: '晚间', time: '19:00–22:00', endHour: 22 },
+      { id: 'sync', label: '同步', time: '22:00–23:00', endHour: 23 }
+    ];
+
+    const GAPS = [];
+
+    const MEMBERS = [];
+
+    const TASKS = [];
+
+    const STORAGE_KEY = 'g13_team_planner_v2';
+    let state = loadState();
+    let activeMemberName = state.lastMember || '';
+    let taskFilter = 'all';
+    let pendingAssignTaskId = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { lastMember: '', members: {} };
+    }
+
+    function saveState() {
+      state.lastMember = activeMemberName;
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function getMemberState(name) {
+      if (!state.members[name]) {
+        state.members[name] = {
+          doneTasks: [],
+          freeSlots: [],
+          schedule: {}
+        };
+      }
+      return state.members[name];
+    }
+
+    function findMember(query) {
+      const q = (query || '').trim().toLowerCase();
+      if (!q) return null;
+      return MEMBERS.find(m => m.name.toLowerCase() === q)
+        || MEMBERS.find(m => m.name.toLowerCase().includes(q));
+    }
+
+    function getMemberTasks(name) {
+      return TASKS
+        .filter(t => t.lead === name || t.assists.includes(name))
+        .map(t => ({ ...t, role: t.lead === name ? 'lead' : 'assist' }));
+    }
+
+    function dayOrder(dayId) {
+      const d = DAYS.find(x => x.id === dayId);
+      return d ? d.order : 99;
+    }
+
+    function slotEndHour(slotId) {
+      const s = SLOTS.find(x => x.id === slotId);
+      return s ? s.endHour : 24;
+    }
+
+    function isSlotAfterDdl(slotKey, task) {
+      const [dayId, slotId] = slotKey.split('_');
+      const dOrd = dayOrder(dayId);
+      const ddlOrd = dayOrder(task.ddlDay);
+      if (dOrd > ddlOrd) return true;
+      if (dOrd === ddlOrd && slotEndHour(slotId) > task.ddlHour) return true;
+      return false;
+    }
+
+    function getTaskScheduledSlots(mState, taskId) {
+      return Object.entries(mState.schedule)
+        .filter(([, ids]) => ids.includes(taskId))
+        .map(([k]) => k);
+    }
+
+    function formatSlotKey(slotKey) {
+      const [dayId, slotId] = slotKey.split('_');
+      const d = DAYS.find(x => x.id === dayId);
+      const s = SLOTS.find(x => x.id === slotId);
+      return `${d ? d.label : dayId} ${s ? s.label + '(' + s.time + ')' : slotId}`;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    function renderMemberPills() {
+      const wrap = document.getElementById('member-pills');
+      wrap.innerHTML = MEMBERS.map(m => {
+        const active = m.name === activeMemberName;
+        return `<button type="button" data-member="${m.name}" class="member-pill px-3 py-1.5 rounded-full text-xs font-medium transition border ${
+          active
+            ? 'bg-teal-700 text-white border-teal-700 shadow-sm'
+            : 'bg-white text-slate-700 border-slate-200 hover:border-teal-400 hover:text-teal-800'
+        }">${m.name}</button>`;
+      }).join('');
+    }
+
+    function renderAll() {
+      renderMemberPills();
+      const member = findMember(activeMemberName);
+      const emptyEl = document.getElementById('empty-state');
+      const dashEl = document.getElementById('dashboard-content');
+
+      if (!member) {
+        emptyEl.classList.remove('hidden');
+        dashEl.classList.add('hidden');
+        lucide.createIcons();
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      dashEl.classList.remove('hidden');
+
+      const mState = getMemberState(member.name);
+      const memberTasks = getMemberTasks(member.name);
+      const leadTasks = memberTasks.filter(t => t.role === 'lead');
+      const assistTasks = memberTasks.filter(t => t.role === 'assist');
+      const doneCount = memberTasks.filter(t => mState.doneTasks.includes(t.id)).length;
+      const scheduledTaskIds = new Set(Object.values(mState.schedule).flat());
+
+      document.getElementById('stat-package').textContent = member.packageName;
+      document.getElementById('stat-share').textContent = member.share;
+      document.getElementById('stat-lead-count').textContent = leadTasks.length;
+      document.getElementById('stat-assist-count').textContent = assistTasks.length;
+      document.getElementById('stat-done-summary').textContent = `已完成 ${doneCount} / ${memberTasks.length} 项`;
+      document.getElementById('stat-deliverable-count').textContent = member.deliverables.length;
+      document.getElementById('stat-reqs').textContent = member.reqs;
+      document.getElementById('stat-free-slots').textContent = mState.freeSlots.length;
+      document.getElementById('stat-scheduled-count').textContent = `已排入 ${scheduledTaskIds.size} / ${memberTasks.length} 项任务`;
+
+      const pendingLead = leadTasks.filter(t => !mState.doneTasks.includes(t.id));
+      const nextTask = (pendingLead.length ? pendingLead : memberTasks)[0];
+      document.getElementById('stat-next-ddl').textContent = nextTask ? `${nextTask.ddlText}（#${nextTask.seq}）` : '全部完成';
+      document.getElementById('stat-backup').textContent = `互备：${member.backup}`;
+
+      document.getElementById('profile-name').textContent = member.name;
+      document.getElementById('profile-skill').textContent = `参考擅长：${member.skill}`;
+      document.getElementById('profile-package-title').textContent = member.packageName;
+      const dutyBadge = document.getElementById('profile-duty-badge');
+      if (member.dutyBadge) {
+        dutyBadge.textContent = member.dutyBadge;
+        dutyBadge.classList.remove('hidden');
+      } else {
+        dutyBadge.classList.add('hidden');
+      }
+      document.getElementById('profile-lead-desc').textContent = member.leadDesc;
+      document.getElementById('profile-assist-desc').textContent = member.assistDesc;
+      document.getElementById('profile-deliverables').innerHTML = member.deliverables
+        .map(d => `<li class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-teal-600 shrink-0"></span><span>${d}</span></li>`)
+        .join('');
+
+      const memberGaps = GAPS.filter(g => g.members.includes(member.name));
+      document.getElementById('profile-gaps').innerHTML = memberGaps.length
+        ? memberGaps.map(g => `<span class="px-2 py-1 rounded-lg text-[11px] bg-indigo-50 text-indigo-800 border border-indigo-100">${g.title}</span>`).join('')
+        : '<span class="text-xs text-slate-400">全项目关键节点顾问</span>';
+
+      renderTaskList(member, mState, memberTasks);
+      renderScheduleGrid(member, mState, memberTasks);
+      renderSyncPreview(member, mState, memberTasks);
+
+      const banner = document.getElementById('assign-banner');
+      if (pendingAssignTaskId) {
+        const pt = memberTasks.find(t => t.id === pendingAssignTaskId);
+        if (pt) {
+          document.getElementById('assign-banner-title').textContent = `#${pt.seq} ${pt.stage}（DDL ${pt.ddlText}）`;
+          banner.classList.remove('hidden');
+        } else {
+          pendingAssignTaskId = null;
+          banner.classList.add('hidden');
+        }
+      } else {
+        banner.classList.add('hidden');
+      }
+
+      lucide.createIcons();
+    }
+
+    function renderTaskList(member, mState, memberTasks) {
+      document.getElementById('task-total-badge').textContent = memberTasks.length;
+      const filtered = memberTasks.filter(t => taskFilter === 'all' || t.role === taskFilter);
+      const wrap = document.getElementById('task-list');
+
+      document.querySelectorAll('.task-filter-btn').forEach(btn => {
+        const isActive = btn.dataset.filter === taskFilter;
+        btn.className = isActive
+          ? 'task-filter-btn px-2 py-1 rounded-md bg-white text-slate-900 font-medium shadow-sm'
+          : 'task-filter-btn px-2 py-1 rounded-md text-slate-600 hover:text-slate-900';
+      });
+
+      wrap.innerHTML = filtered.map(t => {
+        const isDone = mState.doneTasks.includes(t.id);
+        const scheduledSlots = getTaskScheduledSlots(mState, t.id);
+        const isAssigning = pendingAssignTaskId === t.id;
+        return `
+          <div class="rounded-xl border p-3 transition ${
+            isAssigning ? 'border-teal-600 bg-teal-50/40 ring-2 ring-teal-100' :
+            isDone ? 'border-slate-200 bg-slate-50/70 opacity-75' : 'border-slate-200 bg-white hover:border-slate-300'
+          }">
+            <div class="flex items-start gap-2.5">
+              <input type="checkbox" data-done-task="${t.id}" ${isDone ? 'checked' : ''}
+                class="mt-1 w-4 h-4 rounded border-slate-300 text-teal-700 focus:ring-teal-600 cursor-pointer shrink-0" />
+              <div class="flex-1 min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                  <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${
+                    t.role === 'lead' ? 'bg-teal-700 text-white' : 'bg-slate-200 text-slate-700'
+                  }">${t.role === 'lead' ? '主责' : '配合'}</span>
+                  <span class="px-1.5 py-0.5 rounded text-[10px] font-medium bg-slate-100 text-slate-700">#${t.seq} ${t.stage}</span>
+                  <span class="text-[11px] font-semibold text-rose-700 ml-auto">DDL ${t.ddlText}</span>
+                </div>
+                <p class="text-xs font-medium text-slate-800 leading-relaxed ${isDone ? 'line-through text-slate-400' : ''}">${t.title}</p>
+                <div class="text-[11px] text-slate-500 mt-1">产出：${t.output}</div>
+                <div class="flex flex-wrap items-center justify-between gap-2 mt-2 pt-2 border-t border-slate-100">
+                  <div class="flex flex-wrap items-center gap-1">
+                    ${scheduledSlots.length
+                      ? scheduledSlots.map(sk => {
+                          const late = isSlotAfterDdl(sk, t);
+                          return `<span class="px-1.5 py-0.5 rounded text-[10px] font-medium ${late ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">${late ? '⚠️ ' : '✓ '}${sk.replace('_', ' ')}</span>`;
+                        }).join('')
+                      : '<span class="text-[10px] text-slate-400">尚未排入日程</span>'
+                    }
+                  </div>
+                  <button type="button" data-start-assign="${t.id}" class="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium ${
+                    isAssigning ? 'bg-teal-700 text-white' : 'bg-teal-50 text-teal-800 hover:bg-teal-100'
+                  } transition">
+                    <i data-lucide="calendar-plus" class="w-3 h-3"></i>
+                    <span>${isAssigning ? '请点右侧格子' : '排入日程'}</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderScheduleGrid(member, mState, memberTasks) {
+      const grid = document.getElementById('schedule-grid');
+      grid.innerHTML = SLOTS.map(slot => {
+        const cells = DAYS.map(day => {
+          const key = `${day.id}_${slot.id}`;
+          const isFree = mState.freeSlots.includes(key);
+          const taskIds = mState.schedule[key] || [];
+
+          const chipsHtml = taskIds.map(tid => {
+            const t = memberTasks.find(x => x.id === tid);
+            if (!t) return '';
+            const late = isSlotAfterDdl(key, t);
+            return `
+              <div class="group flex items-center justify-between gap-1 px-1.5 py-1 rounded-md text-[10px] font-medium ${
+                late
+                  ? 'bg-amber-100 text-amber-900 border border-amber-300'
+                  : (t.role === 'lead' ? 'bg-teal-700 text-white' : 'bg-indigo-600 text-white')
+              }" title="${t.title}（DDL ${t.ddlText}）">
+                <span class="truncate">${late ? '⚠️' : ''}#${t.seq} ${t.stage}</span>
+                <button type="button" data-remove-slot="${key}" data-remove-task="${tid}" class="opacity-80 hover:opacity-100 shrink-0" title="移出该时段">×</button>
+              </div>`;
+          }).join('');
+
+          const selectHtml = isFree && !pendingAssignTaskId ? `
+            <select data-quick-add-slot="${key}" class="mt-1 w-full text-[10px] rounded-md border border-emerald-200 bg-white/90 text-slate-600 py-0.5 px-1 focus:outline-none focus:border-teal-600">
+              <option value="">+ 安排任务...</option>
+              ${memberTasks.map(t => `<option value="${t.id}">#${t.seq} [${t.role === 'lead' ? '主' : '配'}] ${t.stage} (${t.ddlDay})</option>`).join('')}
+            </select>` : '';
+
+          return `
+            <div data-slot-cell="${key}" class="slot-cell rounded-xl border p-2 min-h-[92px] flex flex-col justify-between cursor-pointer ${
+              isFree ? 'slot-free' : 'slot-busy'
+            } ${pendingAssignTaskId ? 'hover:ring-2 hover:ring-teal-500' : ''}">
+              <div>
+                <div class="flex items-center justify-between gap-1 mb-1">
+                  <span class="text-[10px] font-semibold ${isFree ? 'text-emerald-700' : 'text-slate-400'}">
+                    ${isFree ? '✓ 有空' : '点击设空闲'}
+                  </span>
+                  ${slot.id === 'sync' ? '<span class="text-[9px] px-1 rounded bg-slate-100 text-slate-500">同步</span>' : ''}
+                </div>
+                <div class="space-y-1">${chipsHtml}</div>
+              </div>
+              ${selectHtml}
+            </div>`;
+        }).join('');
+
+        return `
+          <div class="grid grid-cols-6 gap-2 items-stretch">
+            <div class="rounded-xl bg-slate-50 border border-slate-200 p-2 flex flex-col items-center justify-center text-center">
+              <span class="text-xs font-bold text-slate-800">${slot.label}</span>
+              <span class="text-[10px] text-slate-500 mt-0.5">${slot.time}</span>
+            </div>
+            ${cells}
+          </div>`;
+      }).join('');
+    }
+
+    function buildSyncText(member, mState, memberTasks) {
+      const doneCount = memberTasks.filter(t => mState.doneTasks.includes(t.id)).length;
+      const lines = [
+        `【G13 七乐融融｜${member.name} 任务与排期同步】`,
+        `认领工作包：${member.packageName}（${member.share}）`,
+        `任务统计：主责 ${memberTasks.filter(t => t.role === 'lead').length} 项 / 配合 ${memberTasks.filter(t => t.role === 'assist').length} 项（已完成 ${doneCount}/${memberTasks.length}）`,
+        `空闲时段（共 ${mState.freeSlots.length} 个）：${mState.freeSlots.length ? mState.freeSlots.slice().sort().map(formatSlotKey).join('；') : '暂未选择'}`,
+        '',
+        '日程安排：'
+      ];
+
+      let hasAny = false;
+      DAYS.forEach(d => {
+        SLOTS.forEach(s => {
+          const key = `${d.id}_${s.id}`;
+          const ids = mState.schedule[key] || [];
+          if (ids.length) {
+            hasAny = true;
+            const desc = ids.map(tid => {
+              const t = memberTasks.find(x => x.id === tid);
+              if (!t) return '';
+              const mark = mState.doneTasks.includes(tid) ? '[已完成]' : '';
+              const late = isSlotAfterDdl(key, t) ? '[⚠️晚于DDL]' : '';
+              return `${mark}${late}#${t.seq} ${t.stage}（${t.role === 'lead' ? '主责' : '配合'}，DDL ${t.ddlText}）`;
+            }).filter(Boolean).join(' + ');
+            lines.push(`- ${d.label} ${s.label}(${s.time})：${desc}`);
+          }
+        });
+      });
+
+      if (!hasAny) {
+        lines.push('- 暂未排入具体时段（请在上方勾选空闲时段后点击“一键智能排期”）');
+      }
+
+      const unscheduled = memberTasks.filter(t => getTaskScheduledSlots(mState, t.id).length === 0);
+      if (unscheduled.length) {
+        lines.push('', `待排期任务：${unscheduled.map(t => `#${t.seq} ${t.stage}`).join('、')}`);
+      }
+      return lines.join('\n');
+    }
+
+    function renderSyncPreview(member, mState, memberTasks) {
+      document.getElementById('sync-preview').textContent = buildSyncText(member, mState, memberTasks);
+    }
+
+    function selectMember(name) {
+      const m = findMember(name);
+      activeMemberName = m ? m.name : name;
+      document.getElementById('member-input').value = activeMemberName;
+      pendingAssignTaskId = null;
+      saveState();
+      renderAll();
+    }
+
+    function autoSchedule() {
+      const member = findMember(activeMemberName);
+      if (!member) return;
+      const mState = getMemberState(member.name);
+      const memberTasks = getMemberTasks(member.name);
+
+      if (!mState.freeSlots.length) {
+        showToast('请先在右侧点击至少 1 个空闲时段');
+        return;
+      }
+
+      const sortedFree = mState.freeSlots.slice().sort((a, b) => {
+        const [da, sa] = a.split('_');
+        const [db, sb] = b.split('_');
+        return dayOrder(da) !== dayOrder(db)
+          ? dayOrder(da) - dayOrder(db)
+          : slotEndHour(sa) - slotEndHour(sb);
+      });
+
+      mState.schedule = {};
+      const sortedTasks = memberTasks.slice().sort((a, b) => {
+        if (dayOrder(a.ddlDay) !== dayOrder(b.ddlDay)) return dayOrder(a.ddlDay) - dayOrder(b.ddlDay);
+        if (a.ddlHour !== b.ddlHour) return a.ddlHour - b.ddlHour;
+        return a.role === 'lead' ? -1 : 1;
+      });
+
+      const slotLoad = Object.fromEntries(sortedFree.map(k => [k, 0]));
+      let scheduledCount = 0;
+
+      sortedTasks.forEach(t => {
+        const validSlots = sortedFree.filter(k => !isSlotAfterDdl(k, t));
+        const pool = validSlots.length ? validSlots : sortedFree;
+        let best = pool[0];
+        pool.forEach(k => {
+          if (slotLoad[k] < slotLoad[best]) best = k;
+        });
+        if (best) {
+          if (!mState.schedule[best]) mState.schedule[best] = [];
+          mState.schedule[best].push(t.id);
+          slotLoad[best]++;
+          scheduledCount++;
+        }
+      });
+
+      saveState();
+      renderAll();
+      showToast(`已将 ${scheduledCount} 项任务按 DDL 优先自动排入你的空闲时段`);
+    }
+
+    function copyReport() {
+      const member = findMember(activeMemberName);
+      if (!member) return;
+      const text = buildSyncText(member, getMemberState(member.name), getMemberTasks(member.name));
+      navigator.clipboard.writeText(text).then(() => {
+        showToast('已复制个人排期汇报，可直接粘贴到飞书群');
+      }).catch(() => {
+        showToast('复制失败，请手动复制下方预览框文本');
+      });
+    }
+
+    document.getElementById('btn-lookup').addEventListener('click', () => {
+      selectMember(document.getElementById('member-input').value);
+    });
+
+    document.getElementById('member-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') selectMember(e.target.value);
+    });
+
+    document.getElementById('member-pills').addEventListener('click', (e) => {
+      const btn = e.target.closest('.member-pill');
+      if (btn) selectMember(btn.dataset.member);
+    });
+
+    document.querySelectorAll('.task-filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        taskFilter = btn.dataset.filter;
+        renderAll();
+      });
+    });
+
+    document.getElementById('task-list').addEventListener('change', (e) => {
+      const cb = e.target.closest('input[data-done-task]');
+      if (!cb) return;
+      const member = findMember(activeMemberName);
+      if (!member) return;
+      const mState = getMemberState(member.name);
+      const tid = cb.dataset.doneTask;
+      if (cb.checked) {
+        if (!mState.doneTasks.includes(tid)) mState.doneTasks.push(tid);
+      } else {
+        mState.doneTasks = mState.doneTasks.filter(x => x !== tid);
+      }
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById('task-list').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-start-assign]');
+      if (!btn) return;
+      const tid = btn.dataset.startAssign;
+      pendingAssignTaskId = pendingAssignTaskId === tid ? null : tid;
+      renderAll();
+    });
+
+    document.getElementById('btn-cancel-assign').addEventListener('click', () => {
+      pendingAssignTaskId = null;
+      renderAll();
+    });
+
+    document.getElementById('schedule-grid').addEventListener('click', (e) => {
+      const member = findMember(activeMemberName);
+      if (!member) return;
+      const mState = getMemberState(member.name);
+
+      const rmBtn = e.target.closest('button[data-remove-slot]');
+      if (rmBtn) {
+        e.stopPropagation();
+        const key = rmBtn.dataset.removeSlot;
+        const tid = rmBtn.dataset.removeTask;
+        mState.schedule[key] = (mState.schedule[key] || []).filter(x => x !== tid);
+        if (!mState.schedule[key].length) delete mState.schedule[key];
+        saveState();
+        renderAll();
+        return;
+      }
+
+      if (e.target.closest('select')) return;
+
+      const cell = e.target.closest('[data-slot-cell]');
+      if (!cell) return;
+      const key = cell.dataset.slotCell;
+
+      if (pendingAssignTaskId) {
+        if (!mState.freeSlots.includes(key)) mState.freeSlots.push(key);
+        if (!mState.schedule[key]) mState.schedule[key] = [];
+        if (!mState.schedule[key].includes(pendingAssignTaskId)) {
+          mState.schedule[key].push(pendingAssignTaskId);
+        }
+        pendingAssignTaskId = null;
+        saveState();
+        renderAll();
+        showToast(`已排入 ${formatSlotKey(key)}`);
+      } else {
+        if (mState.freeSlots.includes(key)) {
+          mState.freeSlots = mState.freeSlots.filter(x => x !== key);
+          delete mState.schedule[key];
+        } else {
+          mState.freeSlots.push(key);
+        }
+        saveState();
+        renderAll();
+      }
+    });
+
+    document.getElementById('schedule-grid').addEventListener('change', (e) => {
+      const sel = e.target.closest('select[data-quick-add-slot]');
+      if (!sel || !sel.value) return;
+      const member = findMember(activeMemberName);
+      if (!member) return;
+      const mState = getMemberState(member.name);
+      const key = sel.dataset.quickAddSlot;
+      if (!mState.schedule[key]) mState.schedule[key] = [];
+      if (!mState.schedule[key].includes(sel.value)) {
+        mState.schedule[key].push(sel.value);
+      }
+      saveState();
+      renderAll();
+    });
+
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const member = findMember(activeMemberName);
+        if (!member) return;
+        const mState = getMemberState(member.name);
+        const p = btn.dataset.preset;
+        if (p === 'evenings') {
+          mState.freeSlots = DAYS.map(d => `${d.id}_eve`).concat([]);
+        } else if (p === 'afternoons') {
+          mState.freeSlots = DAYS.flatMap(d => [`${d.id}_pm`, `${d.id}_eve`]);
+        } else {
+          mState.freeSlots = [];
+          mState.schedule = {};
+        }
+        saveState();
+        renderAll();
+        showToast('已更新空闲时段选择');
+      });
+    });
+
+    document.getElementById('btn-auto-schedule').addEventListener('click', autoSchedule);
+    document.getElementById('btn-clear-schedule').addEventListener('click', () => {
+      const member = findMember(activeMemberName);
+      if (!member) return;
+      getMemberState(member.name).schedule = {};
+      saveState();
+      renderAll();
+      showToast('已清空当前成员的排期');
+    });
+
+    document.getElementById('btn-copy-report').addEventListener('click', copyReport);
+    document.getElementById('btn-copy-report-inline').addEventListener('click', copyReport);
+
+    document.getElementById('member-input').value = activeMemberName;
+    renderAll();
+  </script>
+</body>
+</html>

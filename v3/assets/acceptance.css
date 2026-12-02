@@ -1,0 +1,149 @@
+/* Design QA: shared component rhythm for existing business views. */
+.tab-panel .text-xs {
+  font-size: 14px;
+  line-height: 1.7;
+}
+.tab-panel [class*="text-[10px]"],
+.tab-panel [class*="text-[11px]"] {
+  font-size: 12px;
+  line-height: 1.6;
+}
+.tab-panel h2 {
+  font-size: 18px;
+  line-height: 1.5;
+  font-weight: 600;
+}
+.tab-panel h3 {
+  font-size: 15px;
+  font-weight: 600;
+}
+.tab-panel .viral-card h3 {
+  font-size: 14px;
+}
+.tab-panel input:not([type="checkbox"]),
+.tab-panel select {
+  min-height: 36px;
+  font-size: 14px;
+  border-radius: 8px;
+}
+.tab-panel textarea {
+  font-size: 14px;
+  line-height: 1.7;
+  border-radius: 9px;
+}
+.tab-panel button:not(.flow-step):not(.quick-action):not(.subtle-link) {
+  min-height: 32px;
+}
+.tab-panel .shadow-md,
+.tab-panel .shadow-xs {
+  box-shadow: none;
+}
+.tab-panel .border-slate-200 {
+  border-color: var(--border);
+}
+.tab-panel .bg-slate-50 {
+  background: #f8f8fa;
+}
+.tab-panel th {
+  padding: 12px;
+  font-weight: 500;
+  color: var(--secondary);
+  white-space: nowrap;
+}
+.tab-panel td {
+  padding: 12px;
+  line-height: 1.7;
+}
+#btn-send-to-roughcut {
+  background: var(--accent);
+  color: white;
+}
+#btn-send-to-roughcut:hover {
+  background: var(--accent-hover);
+}
+#panel-viral > .grid > div > div,
+#panel-script > .grid > div > div {
+  border-radius: var(--radius);
+}
+#panel-roughcut .bg-gradient-to-b {
+  background: #24242c;
+}
+.tab-panel .backdrop-blur-sm {
+  backdrop-filter: none;
+}
+.angle-card p {
+  line-height: 1.75;
+}
+#modal-body {
+  font-size: 14px;
+  line-height: 1.75;
+}
+#modal-body input,
+#modal-body select,
+#modal-body textarea {
+  min-height: 36px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+#modal-body button {
+  min-height: 32px;
+}
+#toast {
+  font-size: 13px;
+  max-width: min(560px, calc(100vw - 32px));
+  line-height: 1.7;
+}
+#export-center {
+  scroll-margin-top: 20px;
+}
+#export-center > h3 {
+  font-size: 18px;
+}
+#export-production-package {
+  margin-top: 12px;
+}
+.media-meta,
+.inspector-binding code {
+  font-size: 12px;
+}
+.media-drawer button,
+.permission-dialog button {
+  min-height: 36px;
+}
+.permission-dialog input[type="checkbox"] {
+  min-height: 0;
+}
+#binding-list .media-item {
+  box-shadow: none;
+}
+@media (max-width: 1279px) {
+  #panel-script > .grid,
+  #panel-viral > .grid,
+  #panel-roughcut > .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #panel-script > .grid > div,
+  #panel-viral > .grid > div,
+  #panel-roughcut > .grid > div {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 767px) {
+  #angles-container {
+    grid-template-columns: 1fr;
+  }
+  .tab-panel .text-xs {
+    font-size: 14px;
+  }
+  .tab-panel h2 {
+    font-size: 17px;
+  }
+  .script-workflow-toolbar > div:last-child {
+    flex-wrap: wrap;
+  }
+  .tab-panel .ev-input {
+    max-width: 100%;
+  }
+}
+/* Keep the brand and local-space footer stable when the tree is expanded. */
+.expanded-sidebar{overflow:hidden}.expanded-sidebar #sidebar-links{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin}.sidebar-brand,.workspace-switch,.sidebar-footer{flex-shrink:0}.sidebar-footer{margin-top:12px}

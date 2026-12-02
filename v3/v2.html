@@ -1,0 +1,1910 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>七彩慈善工作台 · AI Content Workspace</title>
+  <link rel="stylesheet" href="assets/vendor/utilities.css" />
+  <script src="assets/vendor/lucide.min.js"></script>
+  <style>
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+    }
+    .scrollbar-thin::-webkit-scrollbar { height: 6px; width: 6px; }
+    .scrollbar-thin::-webkit-scrollbar-track { background: #F1F5F9; border-radius: 4px; }
+    .scrollbar-thin::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 4px; }
+    .scrollbar-thin::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+    .tab-active {
+      background-color: #0F766E;
+      color: #FFFFFF;
+      box-shadow: 0 1px 3px rgba(15, 118, 110, 0.25);
+    }
+    .tab-inactive {
+      color: #475569;
+      background-color: transparent;
+    }
+    .tab-inactive:hover {
+      background-color: #F1F5F9;
+      color: #0F172A;
+    }
+    .editable-cell:focus {
+      outline: 2px solid #0F766E;
+      background-color: #F0FDFA;
+      border-radius: 4px;
+    }
+  </style>
+  <link rel="stylesheet" href="assets/workspace.css" />
+  <link rel="stylesheet" href="assets/media-workflow.css" />
+  <link rel="stylesheet" href="assets/acceptance.css" />
+  <link rel="stylesheet" href="assets/visual-refinement.css" />
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml"></head>
+<body class="min-h-screen flex flex-col">
+
+  <a class="skip-link" href="#workspace">跳到主工作区</a>
+  <button class="nav-scrim" aria-label="关闭导航" hidden></button>
+  <aside class="icon-rail" aria-label="功能快捷导航">
+    <button class="brand-mark" data-go="dashboard" aria-label="七彩慈善首页"><img src="assets/brand-mark.svg" alt="" width="28" height="28"></button>
+    <div id="rail-links"></div>
+    <div class="rail-bottom"><button class="icon-button" data-action="help" aria-label="使用帮助" data-tip="使用帮助"><i data-lucide="circle-help"></i></button><button class="icon-button" data-action="collapse" aria-label="收起完整导航" data-tip="切换导航"><i data-lucide="panel-left-close"></i></button></div>
+  </aside>
+  <aside class="expanded-sidebar" id="expanded-sidebar" aria-label="主导航">
+    <div class="sidebar-brand"><span class="brand-mark small"><img src="assets/brand-mark.svg" alt="" width="28" height="28"></span><div><strong>七彩慈善工作台</strong><small>AI Content Workspace</small></div><button class="mobile-close icon-button" data-action="mobile-close" aria-label="关闭导航"><i data-lucide="x"></i></button></div>
+    <div class="workspace-switch"><span class="org-avatar">七</span><div><strong>七乐融融</strong><small>兴隆县七彩慈善发展中心</small></div><i data-lucide="chevrons-up-down"></i></div>
+    <nav id="sidebar-links"></nav>
+    <div class="sidebar-footer"><span class="local-dot"></span><span>本地工作空间<small>让每一份善意，都有据可循</small></span><span class="version">V2.0</span></div>
+  </aside>
+  <div class="workspace-frame">
+    <header class="global-toolbar"><div class="toolbar-start"><button class="icon-button mobile-menu" data-action="mobile-open" aria-label="打开导航"><i data-lucide="menu"></i></button><span class="breadcrumb">工作空间 <span>/</span> <strong id="page-crumb">工作台首页</strong></span></div><div class="toolbar-actions"><button class="search-trigger" data-action="search" aria-label="搜索工作空间"><i data-lucide="search"></i><span>搜索工作空间</span><kbd>⌘ K</kbd></button><button class="icon-button" data-action="notifications" aria-label="通知"><i data-lucide="bell"></i></button><span class="toolbar-divider"></span><span class="org-name">七彩慈善</span><span class="org-avatar">七</span></div></header>
+    <div id="workspace" tabindex="-1" class="workspace-scroll">
+  <!-- Main Workspace -->
+  <main class="main-workspace">
+<section id="panel-dashboard" class="tab-panel"></section>
+<div id="business-heading" class="business-heading" hidden><div><span class="eyebrow">CONTENT WORKSPACE</span><h1 id="business-title"></h1></div><span class="demo-notice">公开副本不含活动记录 · 发布前请人工核实</span></div>
+<div id="pipeline-status">    <!-- Live Pipeline Status Bar -->
+    <div class="bg-teal-50/70 border-t border-teal-100 px-4 sm:px-6 py-1.5">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs text-teal-900">
+        <div class="flex flex-wrap items-center gap-3">
+          <span class="font-semibold flex items-center gap-1"><i data-lucide="workflow" class="w-3.5 h-3.5"></i> 当前工作流：</span>
+          <span id="status-project" class="px-2 py-0.5 rounded bg-white border border-teal-200 font-medium">项目：福满院饺子宴</span>
+          <span id="status-mode" class="px-2 py-0.5 rounded bg-white border border-teal-200">模式：活动日新稿</span>
+          <span id="status-platform" class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-200">腾讯公益 ✓ ｜ 字节公益 ✓</span>
+        </div>
+        <div class="text-teal-700 hidden md:block">
+          分工联动：前期脚本 ↔ 后期制作与素材审核
+        </div>
+      </div>
+    </div>
+</div>
+
+    <!-- ==================== MODULE 1: VIRAL RADAR ==================== -->
+    <section id="panel-viral" class="tab-panel space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Left: Preset Viral Library -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+              <div>
+                <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                  <i data-lucide="trending-up" class="w-4 h-4 text-amber-600"></i>
+                  公益拍摄结构库（通用方法参考）
+                </h2>
+                <p class="text-xs text-slate-500 mt-0.5">按项目选择助老或助学拍摄结构，再结合已核实素材整理提纲</p>
+              </div>
+              <div class="relative w-full sm:w-52">
+                <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input id="viral-search" type="text" placeholder="搜索关键词（如老人、饺子）" class="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg border border-slate-200 focus:outline-none focus:border-teal-600" />
+              </div>
+            </div>
+
+            <!-- Category Pills -->
+            <div id="viral-filters" class="flex flex-wrap gap-1.5 mb-4">
+              <button type="button" data-cat="全部" class="viral-cat-btn px-2.5 py-1 rounded-full text-xs font-medium bg-teal-700 text-white">全部</button>
+              <button type="button" data-cat="福满院饺子宴" class="viral-cat-btn px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200">福满院饺子宴</button>
+              <button type="button" data-cat="关爱老人系列" class="viral-cat-btn px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200">关爱老人系列</button>
+              <button type="button" data-cat="我要上学" class="viral-cat-btn px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200">我要上学</button>
+              <button type="button" data-cat="阳光小屋" class="viral-cat-btn px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200">阳光小屋</button>
+            </div>
+
+            <!-- Template List -->
+            <div id="viral-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+          </div>
+
+          <!-- Paste External Copy -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2 mb-2">
+              <i data-lucide="clipboard-paste" class="w-4 h-4 text-teal-700"></i>
+              字幕与口播拆解 · 本地规则分析
+            </h3>
+            <textarea id="external-viral-input" aria-describedby="analysis-boundary analysis-error" rows="5" placeholder="粘贴已获授权的字幕、口播文案或内容描述。请勿填写个人隐私；仅提供视频链接无法分析。" class="w-full rounded-xl border border-slate-200 p-3 text-xs text-slate-700 focus:outline-none focus:border-teal-600"></textarea>
+            <p id="analysis-boundary" class="capability-note">未接入视频解析或在线 AI。请粘贴字幕、口播文案或内容描述；仅提供视频链接无法分析。</p><p id="analysis-error" role="alert" hidden></p>
+            <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2">
+              <button type="button" id="btn-fill-sample-viral" disabled aria-disabled="true" title="为避免发布测试数据，此演示入口在公开副本中禁用" class="text-xs text-teal-700 hover:underline font-medium">公开副本不含示例文案</button>
+              <button type="button" id="btn-analyze-external" class="px-3.5 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-medium flex items-center gap-1.5 transition">
+                <i data-lucide="wand-2" class="w-3.5 h-3.5"></i>
+                分析输入文本并生成建议
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Deconstructed Shooting & Interview Card -->
+        <div class="lg:col-span-5">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm sticky top-28 space-y-4">
+            <div class="flex items-start justify-between gap-2 border-b border-slate-100 pb-3">
+              <div>
+                <span id="outline-badge" class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-amber-100 text-amber-800 mb-1">当前拆解模板</span>
+                <h2 id="outline-title" class="text-base font-bold text-slate-900">请选择左侧爆款模板</h2>
+              </div>
+              <button type="button" id="btn-copy-outline" class="p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50" title="复制提纲">
+                <i data-lucide="copy" class="w-4 h-4"></i>
+              </button>
+            </div>
+
+            <div id="outline-content" class="space-y-3.5 text-xs text-slate-700"></div>
+
+            <div class="pt-3 border-t border-slate-100 flex flex-wrap gap-2">
+              <button type="button" id="btn-send-to-script" class="flex-1 px-4 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition shadow-sm">
+                <i data-lucide="arrow-right-circle" class="w-4 h-4"></i>
+                带入【脚本与风控】创建任务卡
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MODULE 2: AI SCRIPT & COMPLIANCE ==================== -->
+    <section id="panel-script" class="tab-panel hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Left: Task Card & Field Evidence -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3.5">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                <i data-lucide="clipboard-list" class="w-4 h-4 text-teal-700"></i>
+                R01 活动任务卡与平台规则校验
+              </h2>
+              <button type="button" id="btn-load-a03-sample" disabled aria-disabled="true" title="为避免发布测试数据，此演示入口在公开副本中禁用" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-medium transition">
+                公开副本不含风控样本
+              </button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="task-project" class="block text-xs font-medium text-slate-600 mb-1">公益项目（自动绑定规则）</label>
+                <select id="task-project" class="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs bg-white focus:outline-none focus:border-teal-600">
+                  <option value="福满院饺子宴">福满院饺子宴</option>
+                  <option value="关爱老人系列">关爱老人系列</option>
+                  <option value="我要上学">我要上学</option>
+                  <option value="阳光小屋">阳光小屋</option>
+                </select>
+              </div>
+              <div>
+                <label for="task-mode" class="block text-xs font-medium text-slate-600 mb-1">创作模式</label>
+                <select id="task-mode" class="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs bg-white focus:outline-none focus:border-teal-600">
+                  <option value="活动日新稿">活动日新稿（当天交付）</option>
+                  <option value="非活动日存量二创">非活动日存量二创（R05）</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Live Platform Rule Alert -->
+            <div id="platform-rule-box" class="rounded-xl p-2.5 text-xs border flex items-start gap-2"></div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="task-date" class="block text-xs font-medium text-slate-600 mb-1">活动日期</label>
+                <input id="task-date" type="date" value="" class="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs focus:outline-none focus:border-teal-600" />
+              </div>
+              <div>
+                <label for="task-village" class="block text-xs font-medium text-slate-600 mb-1">地点 / 村镇</label>
+                <input id="task-village" type="text" value="" class="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs focus:outline-none focus:border-teal-600" />
+              </div>
+            </div>
+
+            <div>
+              <label for="task-summary" class="block text-xs font-medium text-slate-600 mb-1">当场基本事实（人数、主要事件、参考爆款钩子）</label>
+              <textarea id="task-summary" rows="2" class="w-full rounded-lg border border-slate-200 p-2.5 text-xs focus:outline-none focus:border-teal-600"></textarea>
+            </div>
+
+            <!-- R02 Field Evidence Cards -->
+            <div class="pt-2 border-t border-slate-100">
+              <div class="flex items-center justify-between mb-2">
+                <h3 class="text-xs font-bold text-slate-800">R02 当场特色素材摘录（防同质化依据）</h3>
+                <button type="button" id="btn-add-evidence" class="text-xs text-teal-700 hover:text-teal-800 font-medium flex items-center gap-1">
+                  <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> 添加素材卡
+                </button>
+              </div>
+              <div id="evidence-list" class="space-y-2 max-h-64 overflow-y-auto scrollbar-thin pr-1"></div>
+            </div>
+
+            <button type="button" id="btn-generate-angles" class="w-full py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition shadow-sm">
+              <i data-lucide="sparkles" class="w-4 h-4"></i>
+              步骤 1：生成差异化候选选题（R03 防同质化）
+            </button>
+          </div>
+        </div>
+
+        <!-- Right: Step 1 Angles + Step 2 Editable Script & Compliance -->
+        <div class="lg:col-span-7 space-y-4">
+          <!-- Step 1: Candidate Angles -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                <i data-lucide="git-branch" class="w-4 h-4 text-amber-600"></i>
+                候选角度 · 本地规则模板
+              </h2>
+              <span class="text-xs text-slate-500">请核对事实后编辑</span>
+            </div>
+            <div id="angles-container" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+          </div>
+
+          <!-- Step 2: Editable Script Table -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                  <i data-lucide="clapperboard" class="w-4 h-4 text-teal-700"></i>
+                  R04 可剪辑分镜脚本（单元格支持直接点击编辑）
+                </h2>
+                <p id="script-meta" class="text-xs text-slate-500 mt-0.5"></p>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" id="btn-add-shot" class="px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-medium text-slate-700">+ 加一镜</button>
+                <button type="button" id="btn-export-md" class="px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-medium text-slate-700 flex items-center gap-1">
+                  <i data-lucide="download" class="w-3.5 h-3.5"></i> 导出 MD
+                </button>
+                <button type="button" id="btn-send-to-roughcut" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold flex items-center gap-1 transition">
+                  <i data-lucide="scissors" class="w-3.5 h-3.5"></i> 送入智能粗剪
+                </button>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto scrollbar-thin border border-slate-200 rounded-xl">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                  <tr>
+                    <th class="py-2 px-2.5 w-10">镜号</th>
+                    <th class="py-2 px-2.5 w-14">时长</th>
+                    <th class="py-2 px-2.5 min-w-[150px]">画面描述与素材定位</th>
+                    <th class="py-2 px-2.5 w-24">状态</th>
+                    <th class="py-2 px-2.5 min-w-[170px]">原声 / 旁白与字幕</th>
+                    <th class="py-2 px-2.5 w-10 text-center">删</th>
+                  </tr>
+                </thead>
+                <tbody id="script-shots-tbody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Compliance & Dual Platform Feedback -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- R06 Compliance Audit -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2.5">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+                  <i data-lucide="shield-alert" class="w-4 h-4 text-rose-600"></i>
+                  R06 送审与渠道风控清单
+                </h3>
+                <span id="risk-counter" class="text-xs font-medium px-2 py-0.5 rounded-full bg-amber-100 text-amber-800"></span>
+              </div>
+              <div id="compliance-list" class="space-y-2 text-xs"></div>
+            </div>
+
+            <!-- Dual Charity Platform Feedback -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2.5">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+                  <i data-lucide="send" class="w-4 h-4 text-teal-700"></i>
+                  双公益平台反馈稿派生
+                </h3>
+                <div class="flex gap-1 bg-slate-100 p-0.5 rounded-lg">
+                  <button type="button" data-pfeed="tencent" class="pfeed-tab px-2 py-0.5 rounded text-xs font-medium bg-white text-teal-800 shadow-sm">腾讯公益</button>
+                  <button type="button" data-pfeed="bytedance" class="pfeed-tab px-2 py-0.5 rounded text-xs font-medium text-slate-600">字节公益</button>
+                </div>
+              </div>
+              <div id="platform-feedback-box" class="space-y-2"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MODULE 3: SMART ROUGH CUT ==================== -->
+    <section id="panel-roughcut" class="tab-panel hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Left: Storyboard Rough-Cut Preview Player -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="bg-slate-900 rounded-2xl p-4 text-white shadow-md space-y-3">
+            <div class="flex items-center justify-between text-xs text-slate-300">
+              <span class="flex items-center gap-1.5 font-medium text-teal-300">
+                <i data-lucide="play-circle" class="w-4 h-4"></i> 粗剪预览监视器（模拟成片节奏）
+              </span>
+              <span id="player-timecode" class="font-mono bg-slate-800 px-2 py-0.5 rounded text-amber-300">00:00 / 00:00</span>
+            </div>
+
+            <!-- 9:16 Simulated Preview Viewport -->
+            <div class="relative mx-auto w-full max-w-[270px] aspect-[9/14] rounded-xl overflow-hidden bg-gradient-to-b from-slate-800 via-teal-950 to-slate-950 border border-slate-700 flex flex-col justify-between p-4">
+              <div class="flex items-center justify-between text-[11px]">
+                <span id="preview-clip-badge" class="px-2 py-0.5 rounded bg-black/50 text-teal-200 font-mono">镜 1</span>
+                <span id="preview-status-badge" class="px-2 py-0.5 rounded bg-emerald-600/80 text-white">已有素材</span>
+              </div>
+
+              <div class="my-auto text-center space-y-2 px-1">
+                <div id="preview-file-chip" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/10 text-[11px] font-mono text-amber-200">
+                  <i data-lucide="film" class="w-3 h-3"></i>
+                  <span>待连接本地素材</span>
+                </div>
+                <p id="preview-visual" class="text-sm font-medium text-white leading-relaxed"></p>
+                <p id="preview-audio-tag" class="text-[11px] text-slate-300"></p>
+              </div>
+
+              <!-- Burned-in Subtitle Overlay -->
+              <div class="bg-black/65 backdrop-blur-sm rounded-lg px-3 py-2 text-center border border-white/10">
+                <p id="preview-subtitle" class="text-xs sm:text-sm font-bold text-amber-300 leading-snug"></p>
+              </div>
+            </div>
+
+            <!-- Player Controls -->
+            <div class="flex items-center justify-center gap-3 pt-1">
+              <button type="button" id="btn-prev-clip" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200" title="上一镜">
+                <i data-lucide="skip-back" class="w-4 h-4"></i>
+              </button>
+              <button type="button" id="btn-play-toggle" class="px-5 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-semibold flex items-center gap-1.5 transition">
+                <i data-lucide="play" class="w-4 h-4"></i>
+                <span id="play-btn-label">播放粗剪预览</span>
+              </button>
+              <button type="button" id="btn-next-clip" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200" title="下一镜">
+                <i data-lucide="skip-forward" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Export Actions for Zhao Jiayu / Jianying / FFmpeg -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+            <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="package-check" class="w-4 h-4 text-teal-700"></i>
+              后期文件导出（剪映草稿骨架 &amp; FFmpeg）
+            </h3>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" id="btn-export-srt" class="px-3 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="captions" class="w-4 h-4"></i> 导出 .SRT 字幕
+              </button>
+              <button type="button" id="btn-export-csv" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="table" class="w-4 h-4"></i> 导出时间码 CSV
+              </button>
+              <button type="button" id="btn-show-ffmpeg" class="px-3 py-2 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="terminal" class="w-4 h-4"></i> FFmpeg 粗剪命令
+              </button>
+              <button type="button" id="btn-export-jianying" class="px-3 py-2 rounded-xl border border-teal-300 bg-teal-50 hover:bg-teal-100 text-teal-900 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="file-json" class="w-4 h-4"></i> 剪映草稿骨架 JSON
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: 3-Track Visual Timeline + Clip Inspector -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                  <i data-lucide="sliders-horizontal" class="w-4 h-4 text-teal-700"></i>
+                  分镜自动排轨 · 本地三层粗剪时间线
+                </h2>
+                <p class="text-xs text-slate-500 mt-0.5">点击任意片段可在下方微调时码、字幕或左右调序，高亮标出待补拍与风控镜头</p>
+              </div>
+              <span id="timeline-total-badge" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold font-mono">总时长 0s</span>
+            </div>
+
+            <!-- 3 Tracks Container -->
+            <div class="overflow-x-auto scrollbar-thin pb-2 space-y-2.5">
+              <!-- Track 1: Video -->
+              <div class="flex items-stretch gap-2 min-w-[600px]">
+                <div class="w-16 shrink-0 bg-slate-100 rounded-lg flex flex-col items-center justify-center text-[11px] font-semibold text-slate-600 p-1">
+                  <i data-lucide="video" class="w-3.5 h-3.5 mb-0.5 text-teal-700"></i>
+                  画面轨
+                </div>
+                <div id="track-video" class="flex-1 flex gap-1.5"></div>
+              </div>
+
+              <!-- Track 2: Subtitles -->
+              <div class="flex items-stretch gap-2 min-w-[600px]">
+                <div class="w-16 shrink-0 bg-slate-100 rounded-lg flex flex-col items-center justify-center text-[11px] font-semibold text-slate-600 p-1">
+                  <i data-lucide="type" class="w-3.5 h-3.5 mb-0.5 text-amber-600"></i>
+                  字幕轨
+                </div>
+                <div id="track-subtitle" class="flex-1 flex gap-1.5"></div>
+              </div>
+
+              <!-- Track 3: Alerts -->
+              <div class="flex items-stretch gap-2 min-w-[600px]">
+                <div class="w-16 shrink-0 bg-slate-100 rounded-lg flex flex-col items-center justify-center text-[11px] font-semibold text-slate-600 p-1">
+                  <i data-lucide="alert-triangle" class="w-3.5 h-3.5 mb-0.5 text-rose-600"></i>
+                  提示轨
+                </div>
+                <div id="track-alert" class="flex-1 flex gap-1.5"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Selected Clip Inspector -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+              <h3 id="inspector-title" class="text-sm font-bold text-slate-900">片段微调面板</h3>
+              <div class="flex items-center gap-1.5">
+                <button type="button" id="btn-move-left" class="px-2.5 py-1 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-medium text-slate-700">← 左移</button>
+                <button type="button" id="btn-move-right" class="px-2.5 py-1 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-medium text-slate-700">右移 →</button>
+              </div>
+            </div>
+            <div id="clip-inspector-body" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MODULE 4: LIGHTWEIGHT ASSET INDEX ==================== -->
+    <section id="panel-assets" class="tab-panel hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="database" class="w-4 h-4 text-teal-700"></i>
+              轻量素材索引台（用户自行登记，文件不上传）
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">按关键词匹配往期活动，一键定位原存储位置或直接送入【脚本引擎】做存量二创</p>
+          </div>
+          <button type="button" id="btn-open-add-asset" class="px-3.5 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold flex items-center gap-1.5 transition">
+            <i data-lucide="plus" class="w-4 h-4"></i> 登记新活动素材卡
+          </button>
+        </div>
+
+        <!-- Natural Language Search Bar -->
+        <div class="flex flex-col sm:flex-row gap-2">
+          <div class="relative flex-1">
+            <i data-lucide="sparkles" class="w-4 h-4 text-teal-600 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input id="asset-nl-search" type="text" placeholder="按你自行登记的活动关键词搜索素材" class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:border-teal-600" />
+          </div>
+          <button type="button" id="btn-clear-asset-search" class="px-4 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-medium text-slate-600">重置检索</button>
+        </div>
+
+        <!-- Quick Semantic Query Chips -->
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <span class="text-slate-500">试试快捷问法：</span>
+          <button type="button" data-q="饺子" class="nl-chip px-2.5 py-1 rounded-full bg-teal-50 text-teal-800 border border-teal-200 hover:bg-teal-100">“饺子活动素材”</button>
+          <button type="button" data-q="村书记" class="nl-chip px-2.5 py-1 rounded-full bg-teal-50 text-teal-800 border border-teal-200 hover:bg-teal-100">“村书记采访素材”</button>
+          <button type="button" data-q="我要上学" class="nl-chip px-2.5 py-1 rounded-full bg-teal-50 text-teal-800 border border-teal-200 hover:bg-teal-100">“我要上学助学回访”</button>
+          <button type="button" data-q="阳光小屋" class="nl-chip px-2.5 py-1 rounded-full bg-teal-50 text-teal-800 border border-teal-200 hover:bg-teal-100">“阳光小屋活动”</button>
+        </div>
+
+        <!-- Asset Cards Grid -->
+        <div id="asset-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 pt-1"></div>
+      </div>
+    </section>
+
+  </main>
+</div>
+</div>
+
+  <!-- In-Page Modal (FFmpeg Commands / Add Asset Form) -->
+  <div role="dialog" aria-modal="true" aria-labelledby="modal-title" id="modal-backdrop" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full shadow-xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
+        <h3 id="modal-title" class="text-sm font-bold text-slate-900">弹窗标题</h3>
+        <button type="button" aria-label="关闭弹窗" id="btn-close-modal" class="p-1 rounded-lg hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="modal-body" class="p-5 max-h-[75vh] overflow-y-auto scrollbar-thin text-xs"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div role="status" aria-live="polite" id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-medium shadow-lg">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+    <span id="toast-msg">操作成功</span>
+  </div>
+
+  <script>
+    // ======================== DATA & RULES ========================
+    const PROJECT_PLATFORM_RULES = {
+      '福满院饺子宴': { tencent: true, bytedance: true, note: '腾讯公益、字节公益均支持上线；适合做人物微故事与志愿互动。' },
+      '关爱老人系列': { tencent: true, bytedance: true, note: '腾讯公益、字节公益均支持上线；注意核实老人肖像授权。' },
+      '我要上学': { tencent: true, bytedance: false, note: '仅支持腾讯公益上线！字节公益不支持展示，系统已自动锁定字节公益反馈栏。' },
+      '阳光小屋': { tencent: true, bytedance: false, note: '仅支持腾讯公益上线！字节公益不支持展示，系统已自动锁定字节公益反馈栏。' }
+    };
+
+    const VIRAL_TEMPLATES = [
+  {
+    "id": "T01",
+    "category": "福满院饺子宴",
+    "title": "人物微故事 · 拍摄结构",
+    "tag": "结构参考 · 非真实活动记录",
+    "hook3s": "以已授权的手部或物品特写开场，说明经核实的活动动作，不预设个人经历或直接引语。",
+    "beats": [
+      "0–3s 细节开场",
+      "3–12s 经核实的活动背景",
+      "12–30s 实际服务过程",
+      "30–42s 获授权并核实的回应",
+      "42–50s 项目说明与审校"
+    ],
+    "shots": [
+      "经授权的食物制作特写",
+      "已授权的手部动作",
+      "志愿服务过程侧拍",
+      "实际现场互动",
+      "活动场地全景"
+    ],
+    "questions": [
+      "今天参与了哪些活动？",
+      "哪个服务环节值得记录？",
+      "哪些信息允许公开使用？"
+    ],
+    "bgm": "配乐另行确认版权，保留必要现场环境音"
+  },
+  {
+    "id": "T02",
+    "category": "福满院饺子宴",
+    "title": "志愿幕后 · 拍摄结构",
+    "tag": "结构参考 · 非真实活动记录",
+    "hook3s": "从实际筹备动作切入，以已核记录介绍流程，不预设参与人数或耗时。",
+    "beats": [
+      "0–3s 动作开场",
+      "3–15s 真实筹备细节",
+      "15–32s 实际协作过程",
+      "32–45s 服务过程",
+      "45–55s 经核实的总结"
+    ],
+    "shots": [
+      "物资搬运中景",
+      "制作步骤特写",
+      "现场协作镜头",
+      "食物完成特写",
+      "活动收尾"
+    ],
+    "questions": [
+      "今天负责哪个环节？",
+      "实际遇到了什么问题？",
+      "这段原声是否同意公开？"
+    ],
+    "bgm": "配乐另行确认版权"
+  },
+  {
+    "id": "T03",
+    "category": "关爱老人系列",
+    "title": "乡村服务对话 · 拍摄结构",
+    "tag": "结构参考 · 非真实活动记录",
+    "hook3s": "以有来源且获授权的采访内容开场，不预设家庭、健康或生活处境。",
+    "beats": [
+      "0–5s 已核采访引入",
+      "5–18s 活动背景",
+      "18–35s 实际服务动作",
+      "35–48s 已授权的回应",
+      "48–55s 项目说明"
+    ],
+    "shots": [
+      "场地环境空镜",
+      "获得授权的自然采访",
+      "实际服务细节",
+      "经允许公开的活动反馈"
+    ],
+    "questions": [
+      "今天具体开展了哪些服务？",
+      "哪些结果已有记录可核？",
+      "采访内容是否同意公开使用？"
+    ],
+    "bgm": "配乐另行确认版权"
+  },
+  {
+    "id": "T04",
+    "category": "我要上学",
+    "title": "助学活动 · 拍摄结构",
+    "tag": "结构参考 · 仅腾讯公益",
+    "hook3s": "用不含姓名、住址等个人信息的物品特写开场，不编写受助人经历或愿望。",
+    "beats": [
+      "0–4s 物品细节",
+      "4–16s 已核项目背景",
+      "16–32s 实际服务过程",
+      "32–45s 获授权的内容",
+      "45–52s 腾讯公益项目说明"
+    ],
+    "shots": [
+      "不含身份信息的学习用品",
+      "经授权的背影或局部",
+      "实际物资交接过程",
+      "不暴露个人地址的环境镜头"
+    ],
+    "questions": [
+      "本次开展了哪些支持？",
+      "对应事实的出处是什么？",
+      "是否已取得所需授权？"
+    ],
+    "bgm": "配乐另行确认版权，表达克制"
+  },
+  {
+    "id": "T05",
+    "category": "阳光小屋",
+    "title": "阅读空间 · 拍摄结构",
+    "tag": "结构参考 · 仅腾讯公益",
+    "hook3s": "从实际空间和服务过程切入，不预设未成年人家庭信息或生活状况。",
+    "beats": [
+      "0–4s 空间开场",
+      "4–15s 已核活动说明",
+      "15–35s 实际阅读与陪伴",
+      "35–48s 已授权的局部",
+      "48–55s 腾讯公益项目说明"
+    ],
+    "shots": [
+      "不含个人信息的空间环境",
+      "书籍与物品特写",
+      "获授权的志愿服务过程",
+      "允许公开的手工局部"
+    ],
+    "questions": [
+      "今天开展了哪些活动？",
+      "哪些成果有记录可核？",
+      "哪些画面获得了公开授权？"
+    ],
+    "bgm": "配乐另行确认版权"
+  }
+];
+
+    const INITIAL_ASSETS = [];
+
+    // ======================== APP STATE ========================
+    const state = {
+      activeTab: 'viral',
+      viralCat: '全部',
+      viralQuery: '',
+      selectedOutline: VIRAL_TEMPLATES[0],
+      task: {
+        project: '福满院饺子宴',
+        mode: '活动日新稿',
+        date: '',
+        village: '',
+        summary: ''
+      },
+      evidences: [],
+      angles: [],
+      selectedAngleId: null,
+      shots: [],
+      compliance: [],
+      activePlatformFeed: 'tencent',
+      selectedClipIndex: 0,
+      isPlaying: false,
+      playTimer: null,
+      playElapsed: 0,
+      assets: [...INITIAL_ASSETS],
+      assetQuery: ''
+    };
+
+    // ======================== UTILITIES ========================
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }, 2400);
+    }
+
+    function copyText(text, successMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => fallbackCopy(text, successMsg));
+      } else {
+        fallbackCopy(text, successMsg);
+      }
+    }
+
+    function fallbackCopy(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg);
+      } catch (e) {
+        showToast('复制失败，请手动选中复制');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function downloadFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function formatSRTTime(totalSec) {
+      const hrs = String(Math.floor(totalSec / 3600)).padStart(2, '0');
+      const mins = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
+      const secs = String(Math.floor(totalSec % 60)).padStart(2, '0');
+      return `${hrs}:${mins}:${secs},000`;
+    }
+
+    function formatMMSS(totalSec) {
+      const mins = String(Math.floor(totalSec / 60)).padStart(2, '0');
+      const secs = String(Math.floor(totalSec % 60)).padStart(2, '0');
+      return `${mins}:${secs}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    // ======================== TAB NAVIGATION ========================
+    function switchTab(tabName) {
+      stopPlayback();
+      state.activeTab = tabName;
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const isTarget = btn.dataset.tab === tabName;
+        btn.classList.toggle('tab-active', isTarget);
+        btn.classList.toggle('tab-inactive', !isTarget);
+      });
+      document.querySelectorAll('.tab-panel').forEach(panel => {
+        panel.classList.toggle('hidden', panel.id !== `panel-${tabName}`);
+      });
+      if (window.syncShell) window.syncShell(tabName);
+      if (tabName === 'roughcut') {
+        renderRoughCut();
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function updateStatusBar() {
+      const rule = PROJECT_PLATFORM_RULES[state.task.project];
+      document.getElementById('status-project').textContent = `项目：${state.task.project}`;
+      document.getElementById('status-mode').textContent = `模式：${state.task.mode}`;
+      const platEl = document.getElementById('status-platform');
+      if (rule.bytedance) {
+        platEl.textContent = '腾讯公益 ✓ ｜ 字节公益 ✓';
+        platEl.className = 'px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-200';
+      } else {
+        platEl.textContent = '腾讯公益 ✓ ｜ 字节公益 ✕（仅腾讯上线）';
+        platEl.className = 'px-2 py-0.5 rounded bg-rose-100 text-rose-800 border border-rose-200';
+      }
+    }
+
+    // ======================== MODULE 1: VIRAL RADAR ========================
+    function renderViralList() {
+      const container = document.getElementById('viral-list');
+      const q = state.viralQuery.trim().toLowerCase();
+      const filtered = VIRAL_TEMPLATES.filter(t => {
+        const matchCat = state.viralCat === '全部' || t.category === state.viralCat;
+        const matchQ = !q || t.title.toLowerCase().includes(q) || t.hook3s.toLowerCase().includes(q) || t.category.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      if (!filtered.length) {
+        container.innerHTML = `<div class="col-span-full py-8 text-center text-xs text-slate-400">未找到匹配模板，可在下方直接粘贴外部爆款文案一键拆解。</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(t => {
+        const selected = state.selectedOutline && state.selectedOutline.id === t.id;
+        return `
+          <button type="button" data-tid="${t.id}" class="viral-card text-left p-3.5 rounded-xl border transition ${selected ? 'border-teal-600 bg-teal-50/50 ring-1 ring-teal-600' : 'border-slate-200 hover:border-teal-300 bg-white'}">
+            <div class="flex items-center justify-between gap-1 mb-1.5">
+              <span class="px-2 py-0.5 rounded text-[11px] font-medium bg-slate-100 text-slate-700">${escapeHtml(t.category)}</span>
+              <span class="text-[11px] text-amber-700 font-medium">${escapeHtml(t.tag)}</span>
+            </div>
+            <h3 class="text-xs font-bold text-slate-900 leading-snug mb-1.5">${escapeHtml(t.title)}</h3>
+            <p class="text-[11px] text-slate-500 line-clamp-2">${escapeHtml(t.hook3s)}</p>
+          </button>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.viral-card').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const found = VIRAL_TEMPLATES.find(x => x.id === btn.dataset.tid);
+          if (found) {
+            state.selectedOutline = found;
+            renderViralList();
+            renderOutlineCard();
+          }
+        });
+      });
+    }
+
+    function renderOutlineCard() {
+      document.getElementById('btn-send-to-script').disabled = false;
+      document.getElementById('btn-copy-outline').disabled = false;
+      const o = state.selectedOutline;
+      if (!o) return;
+      document.getElementById('outline-badge').textContent = `${o.category} · ${o.tag}`;
+      document.getElementById('outline-title').textContent = o.title;
+      document.getElementById('outline-content').innerHTML = `
+        <div class="p-3 rounded-xl bg-amber-50/80 border border-amber-200">
+          <div class="font-bold text-amber-900 mb-1">黄金前 3 秒钩子设计</div>
+          <p class="text-amber-950 leading-relaxed">${escapeHtml(o.hook3s)}</p>
+        </div>
+        <div>
+          <div class="font-bold text-slate-800 mb-1.5">叙事节奏拆解（建议 35–55 秒）</div>
+          <div class="flex flex-wrap gap-1.5">
+            ${o.beats.map(b => `<span class="px-2 py-1 rounded-lg bg-slate-100 text-slate-700">${escapeHtml(b)}</span>`).join('')}
+          </div>
+        </div>
+        <div>
+          <div class="font-bold text-slate-800 mb-1.5">Pocket 现场必拍特写清单</div>
+          <ul class="space-y-1 list-disc list-inside text-slate-600">
+            ${o.shots.map(s => `<li>${escapeHtml(s)}</li>`).join('')}
+          </ul>
+        </div>
+        <div>
+          <div class="font-bold text-slate-800 mb-1.5">防套话现场采访追问</div>
+          <ul class="space-y-1 text-slate-600">
+            ${o.questions.map(q => `<li class="pl-2 border-l-2 border-teal-500">${escapeHtml(q)}</li>`).join('')}
+          </ul>
+        </div>
+        <div class="text-[11px] text-slate-500 pt-1">建议配乐：${escapeHtml(o.bgm)}</div>
+      `;
+    }
+
+    function analyzeExternalViral() {
+      const raw = document.getElementById('external-viral-input').value.trim();
+      if (!raw) {
+        showToast('请先粘贴一段外部爆款文案或口播稿');
+        return;
+      }
+      const firstSentence = raw.split(/[。！？\n]/).filter(Boolean)[0] || raw.slice(0, 32);
+      const inferredProject = raw.includes('上学') || raw.includes('书包') ? '我要上学'
+        : raw.includes('小屋') || raw.includes('孩子') ? '阳光小屋'
+        : raw.includes('饺子') ? '福满院饺子宴' : '关爱老人系列';
+
+      state.selectedOutline = {
+        id: 'EXT_' + Date.now(),
+        category: inferredProject,
+        title: `外部爆款拆解：${firstSentence.slice(0, 24)}...`,
+        tag: '本地规则拆解',
+        hook3s: `开场直给画面反差 + 原声切入：“${firstSentence.slice(0, 42)}”`,
+        beats: ['0-3s 强画面细节钩子', '3-12s 快速交代真实背景', '12-30s 现场互动与动作推进', '30-42s 人物原声情绪高点', '42-50s 克制收尾与公益落版'],
+        shots: [
+          '开场 3 秒核心物件/人物神态特写（Pocket 近景稳定推镜）',
+          '交代村镇与现场环境的中全景（2-3 秒即可）',
+          '人物与志愿者互动的手部/眼神抓拍',
+          '受助人或村干部自然说话的原声片段',
+          '笑脸或温暖背影定格空镜'
+        ],
+        questions: [
+          '“当时看到这一幕，您心里最直接的感受是什么？”',
+          '“平时在村里遇到这种情况，一般是怎么解决的？”',
+          '“今天最让您高兴的一个瞬间是什么？”'
+        ],
+        bgm: '前 3 秒保留现场环境音，第 4 秒渐入温暖轻柔钢琴/吉他'
+      };
+      renderViralList();
+      renderOutlineCard();
+      showToast('已拆解外部爆款并生成现场拍摄提纲');
+    }
+
+    // ======================== MODULE 2: SCRIPT & COMPLIANCE ========================
+    function renderPlatformRuleBox() {
+      const rule = PROJECT_PLATFORM_RULES[state.task.project];
+      const box = document.getElementById('platform-rule-box');
+      if (rule.bytedance) {
+        box.className = 'rounded-xl p-2.5 text-xs border bg-emerald-50 border-emerald-200 text-emerald-900 flex items-start gap-2';
+        box.innerHTML = `<i data-lucide="check-circle" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i><div><strong>平台适配通过：</strong>${escapeHtml(rule.note)}</div>`;
+      } else {
+        box.className = 'rounded-xl p-2.5 text-xs border bg-rose-50 border-rose-200 text-rose-900 flex items-start gap-2';
+        box.innerHTML = `<i data-lucide="alert-octagon" class="w-4 h-4 text-rose-600 shrink-0 mt-0.5"></i><div><strong>渠道拦截提示：</strong>${escapeHtml(rule.note)}</div>`;
+      }
+      updateStatusBar();
+      renderPlatformFeedback();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderEvidenceList() {
+      const container = document.getElementById('evidence-list');
+      container.innerHTML = state.evidences.map((ev, idx) => `
+        <div class="p-2.5 rounded-xl border ${ev.hasWatermark || ev.unverifiedQuote ? 'border-rose-300 bg-rose-50/40' : 'border-slate-200 bg-slate-50/60'} space-y-1.5 text-xs">
+          <div class="flex items-center justify-between gap-2">
+            <input type="text" data-evidx="${idx}" data-field="ref" value="${escapeHtml(ev.ref)}" placeholder="文件名与时码" class="ev-input flex-1 font-mono text-[11px] bg-white border border-slate-200 rounded px-2 py-0.5" />
+            <button type="button" data-del-ev="${idx}" class="text-slate-400 hover:text-rose-600 p-0.5" title="删除素材卡"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+          </div>
+          <input type="text" data-evidx="${idx}" data-field="fact" value="${escapeHtml(ev.fact)}" placeholder="现场动作或已核事实" class="ev-input w-full bg-white border border-slate-200 rounded px-2 py-1 text-xs" />
+          <input type="text" data-evidx="${idx}" data-field="quote" value="${escapeHtml(ev.quote)}" placeholder="采访原声（无原声请注明）" class="ev-input w-full bg-white border border-slate-200 rounded px-2 py-1 text-[11px] text-slate-600" />
+          <div class="flex flex-wrap gap-3 text-[11px] text-slate-600 pt-0.5">
+            <label class="inline-flex items-center gap-1 cursor-pointer">
+              <input type="checkbox" data-evidx="${idx}" data-flag="isHistorical" class="ev-flag rounded" ${ev.isHistorical ? 'checked' : ''} /> 历史旧素材
+            </label>
+            <label class="inline-flex items-center gap-1 cursor-pointer text-rose-700">
+              <input type="checkbox" data-evidx="${idx}" data-flag="hasWatermark" class="ev-flag rounded" ${ev.hasWatermark ? 'checked' : ''} /> 含可疑水印/标识
+            </label>
+            <label class="inline-flex items-center gap-1 cursor-pointer text-amber-700">
+              <input type="checkbox" data-evidx="${idx}" data-flag="unverifiedQuote" class="ev-flag rounded" ${ev.unverifiedQuote ? 'checked' : ''} /> 未核实引语
+            </label>
+          </div>
+        </div>
+      `).join('');
+
+      container.querySelectorAll('.ev-input').forEach(inp => {
+        inp.addEventListener('input', e => {
+          state.evidences[Number(e.target.dataset.evidx)][e.target.dataset.field] = e.target.value;
+        });
+      });
+      container.querySelectorAll('.ev-flag').forEach(chk => {
+        chk.addEventListener('change', e => {
+          state.evidences[Number(e.target.dataset.evidx)][e.target.dataset.flag] = e.target.checked;
+          renderEvidenceList();
+        });
+      });
+      container.querySelectorAll('[data-del-ev]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (state.evidences.length <= 1) {
+            showToast('至少保留 1 条现场事实素材作为脚本依据');
+            return;
+          }
+          state.evidences.splice(Number(btn.dataset.delEv), 1);
+          renderEvidenceList();
+        });
+      });
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function generateCandidateAngles() {
+      if (state.task.summary.trim().length < 12 || !state.evidences.some(e=>e.fact?.trim().length>=4)) { showToast("请先填写至少 12 字活动事实，并添加一条现场素材摘录，再生成分镜。"); return; }
+      if (state.shots.some(s => s.assetIds?.length)) { showToast('当前分镜已有素材绑定。请使用特色素材建议补充；重新生成前请先解除绑定或新建草稿。'); return; }
+      const p = state.task.project;
+      const v = state.task.village || '本村';
+      const isRework = state.task.mode === '非活动日存量二创';
+      const ev1 = state.evidences[0] || { fact: '现场核心互动细节', ref: '待补素材' };
+      const ev2 = state.evidences[1] || { fact: '志愿者筹备与服务动作', ref: '待补素材' };
+      const ev3 = state.evidences[2] || { fact: '村干部与村民真实对话', ref: '待补素材' };
+
+      state.angles = [
+        {
+          id: 'ANG1',
+          type: isRework ? '二创角度 · 人物微细节' : '角度 A · 人物微故事',
+          title: isRework ? `【旧片新剪】从“被忽略的细节”重看${v}${p}` : `一顿热饭里的意外惊喜：${v}现场真实瞬间`,
+          core: `以“${ev1.fact.slice(0, 26)}”为叙事主线，打破常规活动流水账，用单个具象细节带动共情。`,
+          evidenceRef: ev1.ref,
+          gap: state.evidences.length < 2 ? '缺少现场互动特写，建议补拍 1 条手部或笑脸镜头' : '事实证据完整，可直接成稿'
+        },
+        {
+          id: 'ANG2',
+          type: isRework ? '二创角度 · 幕后倒叙' : '角度 B · 志愿幕后纪实',
+          title: isRework ? `【幕后视角】一场${p}背后，镜头没拍全的准备功夫` : `开饭前的 3 小时：看志愿者如何把温暖端上桌`,
+          core: `聚焦“${ev2.fact.slice(0, 26)}”，以快节奏动作切入，展示公益执行背后的专业与温度。`,
+          evidenceRef: ev2.ref,
+          gap: '若无志愿者采访原声，建议后期补配 2 句克制旁白'
+        },
+        {
+          id: 'ANG3',
+          type: isRework ? '二创角度 · 乡村群像' : '角度 C · 村口对话与改变',
+          title: isRework ? `【对话合集】听听${v}老人与村书记最实在的一句话` : `为什么每次办活动，村口院子都坐得满满当当？`,
+          core: `以“${ev3.fact.slice(0, 26)}”切入，用“平日安静 vs 活动热闹”的反差讲清项目长期价值。`,
+          evidenceRef: ev3.ref,
+          gap: '建议补拍 1 段 3 秒村口日常空镜增强前后对比'
+        }
+      ];
+
+      state.selectedAngleId = 'ANG1';
+      renderAngles();
+      buildScriptFromAngle(state.angles[0]);
+      showToast('已基于当场素材生成 3 个差异化候选角度');
+    }
+
+    function renderAngles() {
+      const container = document.getElementById('angles-container');
+      container.innerHTML = state.angles.map(ang => {
+        const active = state.selectedAngleId === ang.id;
+        return `
+          <button type="button" data-angid="${ang.id}" class="angle-card text-left p-3 rounded-xl border transition flex flex-col justify-between ${active ? 'border-teal-600 bg-teal-50/70 ring-1 ring-teal-600' : 'border-slate-200 hover:border-teal-300 bg-white'}">
+            <div>
+              <span class="inline-block px-2 py-0.5 rounded text-[11px] font-semibold ${active ? 'bg-teal-700 text-white' : 'bg-slate-100 text-slate-600'} mb-1.5">${escapeHtml(ang.type)}</span>
+              <h3 class="text-xs font-bold text-slate-900 leading-snug mb-1">${escapeHtml(ang.title)}</h3>
+              <p class="text-[11px] text-slate-600 leading-relaxed mb-2">${escapeHtml(ang.core)}</p>
+            </div>
+            <div class="pt-2 border-t border-slate-100 text-[11px] space-y-0.5">
+              <div class="text-teal-700 font-mono truncate">依据：${escapeHtml(ang.evidenceRef)}</div>
+              <div class="text-amber-700">缺项提示：${escapeHtml(ang.gap)}</div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.angle-card').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const found = state.angles.find(a => a.id === btn.dataset.angid);
+          if (found) {
+            if (state.shots.some(s => s.assetIds?.length)) { showToast('已有素材绑定，切换角度会重建分镜。请先解除绑定或新建草稿。'); return; }
+            state.selectedAngleId = found.id;
+            renderAngles();
+            buildScriptFromAngle(found);
+            showToast(`已切换至「${found.type}」并刷新分镜脚本`);
+          }
+        });
+      });
+    }
+
+    function buildScriptFromAngle(angle) {
+      if (state.shots.some(s => s.assetIds?.length)) { showToast('已有素材绑定，已保留当前分镜。新建草稿后可重新选择角度。'); return; }
+      const isRework = state.task.mode === '非活动日存量二创';
+      const evs = state.evidences;
+      const e1 = evs[0] || { ref: '待补素材', fact: '现场开场核心画面', quote: '现场环境音' };
+      const e2 = evs[1] || e1;
+      const e3 = evs[2] || e1;
+
+      const safeQuote = (ev, fallbackNarration) => {
+        if (ev.unverifiedQuote) {
+          return `【已自动删去未核实直引】旁白：${ev.fact}`;
+        }
+        return ev.quote && !ev.quote.includes('无直接') ? ev.quote : fallbackNarration;
+      };
+
+      const histPrefix = (ev) => ev.isHistorical || isRework ? `[历史素材·标注${state.task.date} ${state.task.village}] ` : '';
+
+      if (angle.id === 'ANG2') {
+        state.shots = [
+          { seq: 1, duration: 4, visual: `${histPrefix(e2)}快剪开场：${e2.fact}`, assetRef: e2.ref, status: e2.hasWatermark ? '换用' : '已有素材', audioType: '环境音+旁白', narration: `天还没全亮，${state.task.village}的小院已经支起了大锅。`, subtitle: `天还没亮，${state.task.village}已支起大锅`, backup: '可用进村搬运物资全景替代', riskFlag: e2.hasWatermark },
+          { seq: 2, duration: 7, visual: `${histPrefix(e1)}接力推进：${e1.fact}`, assetRef: e1.ref, status: e1.hasWatermark ? '换用' : '已有素材', audioType: e1.unverifiedQuote ? '旁白(风控改写)' : '采访原声', narration: safeQuote(e1, `每一份细节，都是为了让老人们吃上一口热乎饭。`), subtitle: e1.unverifiedQuote ? '让村里老人吃上一口热乎饭' : '请以核实素材编写字幕', backup: '若原声杂音大，转旁白配字幕', riskFlag: e1.hasWatermark || e1.unverifiedQuote },
+          { seq: 3, duration: 8, visual: `${histPrefix(e3)}现场互动：${e3.fact}`, assetRef: e3.ref, status: e3.hasWatermark ? '换用' : '已有素材', audioType: e3.unverifiedQuote ? '旁白(风控改写)' : '现场原声', narration: safeQuote(e3, `村干部和志愿者一起搭把手，院里很快热闹起来。`), subtitle: '请以核实素材编写字幕', backup: '可用同桌聊天中景替代', riskFlag: e3.hasWatermark || e3.unverifiedQuote },
+          { seq: 4, duration: 5, visual: '【待补拍/空镜】志愿者收尾收拾桌椅与笑脸定格 + 项目落版', assetRef: '待补拍（或调取往期通用落版）', status: '待补拍', audioType: '旁白+BGM', narration: `兴隆县七彩慈善「${state.task.project}」，把陪伴做成日常。`, subtitle: `七彩慈善·${state.task.project}`, backup: '可用合影全景替代', riskFlag: false }
+        ];
+      } else if (angle.id === 'ANG3') {
+        state.shots = [
+          { seq: 1, duration: 4, visual: '【待补拍】村口平日安静院落空镜（建立前后反差）', assetRef: '待补拍 3 秒空镜', status: '待补拍', audioType: '旁白', narration: `平时这个点，${state.task.village}的院子安静得听得见风声。`, subtitle: `平时安静的村口小院，今天不一样`, backup: '可用开场前空桌椅镜头替代', riskFlag: false },
+          { seq: 2, duration: 8, visual: `${histPrefix(e3)}对比切入：${e3.fact}`, assetRef: e3.ref, status: e3.hasWatermark ? '换用' : '已有素材', audioType: e3.unverifiedQuote ? '旁白(风控改写)' : '采访原声', narration: safeQuote(e3, `今天一早，村里老人们陆续聚到了小院里。`), subtitle: '请以核实素材编写字幕', backup: '切全景人群进场画面', riskFlag: e3.hasWatermark || e3.unverifiedQuote },
+          { seq: 3, duration: 7, visual: `${histPrefix(e1)}温暖特写：${e1.fact}`, assetRef: e1.ref, status: e1.hasWatermark ? '换用' : '已有素材', audioType: e1.unverifiedQuote ? '旁白(风控改写)' : '采访原声', narration: safeQuote(e1, `热腾腾的饭菜端上桌，老人们脸上露出久违的笑容。`), subtitle: '一碗热饺子，暖了一整个冬天', backup: '特写老人端碗微笑', riskFlag: e1.hasWatermark || e1.unverifiedQuote },
+          { seq: 4, duration: 5, visual: `${histPrefix(e2)}收尾落版：${e2.fact}`, assetRef: e2.ref, status: e2.hasWatermark ? '换用' : '已有素材', audioType: '旁白+BGM', narration: `兴隆县七彩慈善持续开展「${state.task.project}」，让乡村老人不再孤单。`, subtitle: `兴隆县七彩慈善 · ${state.task.project}`, backup: '通用项目落版', riskFlag: e2.hasWatermark }
+        ];
+      } else {
+        state.shots = [
+          { seq: 1, duration: 5, visual: `${histPrefix(e1)}黄金前3秒特写：${e1.fact}`, assetRef: e1.ref, status: e1.hasWatermark ? '换用' : '已有素材', audioType: e1.unverifiedQuote ? '旁白(风控改写)' : '采访原声', narration: safeQuote(e1, `在${state.task.village}的活动现场，这一幕让所有人都红了眼眶。`), subtitle: e1.unverifiedQuote ? '小院里最温暖的瞬间' : '请以核实素材编写字幕', backup: '若画面晃动，切热饺子出锅特写', riskFlag: e1.hasWatermark || e1.unverifiedQuote },
+          { seq: 2, duration: 7, visual: `${histPrefix(e2)}交代背景：${e2.fact}`, assetRef: e2.ref, status: e2.hasWatermark ? '换用' : '已有素材', audioType: '旁白', narration: `${state.task.date}，七彩慈善志愿者一早来到${state.task.village}开展「${state.task.project}」。`, subtitle: `志愿者一早进村开展${state.task.project}`, backup: '可用现场大锅煮饺子镜头替代', riskFlag: e2.hasWatermark },
+          { seq: 3, duration: 8, visual: `${histPrefix(e3)}人物互动高点：${e3.fact}`, assetRef: e3.ref, status: e3.hasWatermark ? '换用' : '已有素材', audioType: e3.unverifiedQuote ? '旁白(风控改写)' : '采访原声', narration: safeQuote(e3, `大家围坐在一起拉家常，小院里满是笑声。`), subtitle: '请以核实素材编写字幕', backup: '切换多位老人吃饺子近景', riskFlag: e3.hasWatermark || e3.unverifiedQuote },
+          { seq: 4, duration: 5, visual: '【待补拍】老人挥手告别或志愿者合影收尾 + 机构落版', assetRef: '待补拍（建议补 5 秒温暖收尾）', status: '待补拍', audioType: '旁白+BGM', narration: `每一份微小的善意都在发芽。兴隆县七彩慈善「${state.task.project}」。`, subtitle: `兴隆县七彩慈善 · ${state.task.project}`, backup: '可用院落全景慢推替代', riskFlag: false }
+        ];
+      }
+
+      window.WorkflowCore?.groundShots(state.shots,state.evidences);
+      // Build R06 compliance audit list
+      const checks = [];
+      evs.forEach((ev, i) => {
+        if (ev.unverifiedQuote) {
+          checks.push({
+            id: `C_Q_${i}`,
+            title: `素材 ${ev.ref} 存在未核实直接引语`,
+            desc: '按 R06 规范，脚本已自动删去直接引用并改写为客观陈述，请确认原声后再决定是否恢复。',
+            status: '待核'
+          });
+        }
+        if (ev.hasWatermark) {
+          checks.push({
+            id: `C_W_${i}`,
+            title: `素材 ${ev.ref} 含可疑平台水印/横幅标识`,
+            desc: '跨平台分发存在限流或审核风险，建议后期放大裁切或换用备用镜头。',
+            status: '换用'
+          });
+        }
+        if (ev.isHistorical || isRework) {
+          checks.push({
+            id: `C_H_${i}`,
+            title: `存量/历史素材出处标注核验（${ev.ref}）`,
+            desc: '已在画面描述中标注原活动时间地点，成片字幕不得将其描述为“今日实拍”。',
+            status: '可用'
+          });
+        }
+      });
+
+      const rule = PROJECT_PLATFORM_RULES[state.task.project];
+      if (!rule.bytedance) {
+        checks.push({
+          id: 'C_PLAT',
+          title: `渠道拦截：「${state.task.project}」禁止投放字节公益`,
+          desc: '依据 11/23 机构平台规则，本项目仅在腾讯公益上线，已自动锁定字节公益发布稿。',
+          status: '换用'
+        });
+      }
+
+      if (!checks.length) {
+        checks.push({
+          id: 'C_OK_1',
+          title: '发布前人工核对事实、原声与肖像授权',
+          desc: '规则检查未发现显式标记风险，不代表事实或授权已经核实。请对照原始记录完成人工复核。',
+          status: '待核'
+        });
+      }
+
+      state.compliance = checks;
+      state.selectedClipIndex = 0;
+      renderScriptTable();
+      renderCompliance();
+      renderPlatformFeedback();
+    }
+
+    function renderScriptTable() {
+      window.WorkflowCore?.normalize(state.shots);
+      const totalSec = state.shots.reduce((acc, s) => acc + (Number(s.duration) || 0), 0);
+      const ang = state.angles.find(a => a.id === state.selectedAngleId);
+      document.getElementById('script-meta').textContent = `当前角度：${ang ? ang.type : '自定义'} ｜ 共 ${state.shots.length} 镜 ｜ 预计总时长 ${totalSec} 秒 ｜ 版本日期 ${state.task.date}`;
+
+      const tbody = document.getElementById('script-shots-tbody');
+      tbody.innerHTML = state.shots.map((s, idx) => {
+        const statusCls = s.status === '已有素材' ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+          : s.status === '待补拍' ? 'bg-amber-50 text-amber-800 border-amber-200'
+          : 'bg-rose-50 text-rose-700 border-rose-200';
+        return `
+          <tr class="hover:bg-slate-50/70 align-top">
+            <td class="py-2.5 px-2.5 font-mono font-bold text-slate-500">#${idx + 1}</td>
+            <td class="py-2.5 px-2.5">
+              <input type="number" min="2" max="30" data-sidx="${idx}" data-sfield="duration" value="${s.duration}" class="shot-input w-12 rounded border border-slate-200 px-1.5 py-0.5 text-xs font-mono text-center" />s
+            </td>
+            <td class="py-2.5 px-2.5 space-y-1">
+              <div contenteditable="true" data-sidx="${idx}" data-sfield="visual" class="editable-cell text-slate-800 leading-relaxed px-1">${escapeHtml(s.visual)}</div>
+              <div class="text-[11px] font-mono text-teal-700 bg-teal-50/60 px-1.5 py-0.5 rounded inline-block">素材：${escapeHtml(s.assetRef)}</div>
+            </td>
+            <td class="py-2.5 px-2.5">
+              <select data-sidx="${idx}" data-sfield="status" class="shot-select text-[11px] font-medium rounded-lg border px-1.5 py-1 ${statusCls}">
+                <option value="已有素材" ${s.status === '已有素材' ? 'selected' : ''}>已有素材</option>
+                <option value="待补拍" ${s.status === '待补拍' ? 'selected' : ''}>待补拍</option>
+                <option value="换用" ${s.status === '换用' ? 'selected' : ''}>换用(风控)</option>
+              </select>
+            </td>
+            <td class="py-2.5 px-2.5 space-y-1">
+              <div class="text-[11px] text-slate-500">${escapeHtml(s.audioType)}</div>
+              <div contenteditable="true" data-sidx="${idx}" data-sfield="narration" class="editable-cell text-slate-800 leading-relaxed px-1">${escapeHtml(s.narration)}</div>
+              <div class="text-[11px] text-amber-800 bg-amber-50 px-1.5 py-0.5 rounded">字幕：<span contenteditable="true" data-sidx="${idx}" data-sfield="subtitle" class="editable-cell font-semibold">${escapeHtml(s.subtitle)}</span></div>
+            </td>
+            <td class="py-2.5 px-2.5 text-center">
+              <button type="button" data-del-shot="${idx}" class="text-slate-400 hover:text-rose-600 p-1" title="删除该镜"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      tbody.querySelectorAll('.shot-input').forEach(inp => {
+        inp.addEventListener('change', e => {
+          state.shots[Number(e.target.dataset.sidx)][e.target.dataset.sfield] = Math.max(2, Number(e.target.value) || 4);
+          renderScriptTable();
+        });
+      });
+      tbody.querySelectorAll('.shot-select').forEach(sel => {
+        sel.addEventListener('change', e => {
+          state.shots[Number(e.target.dataset.sidx)].status = e.target.value;
+          renderScriptTable();
+        });
+      });
+      tbody.querySelectorAll('.editable-cell').forEach(cell => {
+        cell.addEventListener('blur', e => {
+          state.shots[Number(e.target.dataset.sidx)][e.target.dataset.sfield] = e.target.textContent.trim();
+        });
+      });
+      tbody.querySelectorAll('[data-del-shot]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (state.shots.length <= 1) {
+            showToast('脚本至少保留 1 个镜头');
+            return;
+          }
+          const removed=state.shots.splice(Number(btn.dataset.delShot), 1)[0];
+          state.compliance=state.compliance.filter(c=>c.id !== 'C_SPECIAL_'+removed.id);
+          renderCompliance();
+          renderScriptTable();
+        });
+      });
+      window.mediaWorkflow?.decorateScripts();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderCompliance() {
+      const pendingCount = state.compliance.filter(c => c.status !== '可用').length;
+      const counter = document.getElementById('risk-counter');
+      counter.textContent = pendingCount ? `${pendingCount} 项需复核/换用` : '全部通过';
+      counter.className = pendingCount
+        ? 'text-xs font-medium px-2 py-0.5 rounded-full bg-rose-100 text-rose-800'
+        : 'text-xs font-medium px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+
+      const container = document.getElementById('compliance-list');
+      container.innerHTML = state.compliance.map((c, idx) => {
+        const badgeCls = c.status === '可用' ? 'bg-emerald-100 text-emerald-800'
+          : c.status === '待核' ? 'bg-amber-100 text-amber-800'
+          : 'bg-rose-100 text-rose-800';
+        return `
+          <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50/50 space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-semibold text-slate-800">${escapeHtml(c.title)}</span>
+              <button type="button" data-cidx="${idx}" class="cycle-risk-btn px-2 py-0.5 rounded-full text-[11px] font-semibold ${badgeCls}" title="点击切换审核结论">${escapeHtml(c.status)} ↻</button>
+            </div>
+            <p class="text-[11px] text-slate-600 leading-relaxed">${escapeHtml(c.desc)}</p>
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.cycle-risk-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.cidx);
+          const order = ['可用', '待核', '换用'];
+          const cur = state.compliance[idx].status;
+          state.compliance[idx].status = order[(order.indexOf(cur) + 1) % order.length];
+          renderCompliance();
+        });
+      });
+    }
+
+    function renderPlatformFeedback() {
+      const rule = PROJECT_PLATFORM_RULES[state.task.project];
+      document.querySelectorAll('.pfeed-tab').forEach(btn => {
+        const isActive = btn.dataset.pfeed === state.activePlatformFeed;
+        btn.className = isActive
+          ? 'pfeed-tab px-2 py-0.5 rounded text-xs font-medium bg-white text-teal-800 shadow-sm'
+          : 'pfeed-tab px-2 py-0.5 rounded text-xs font-medium text-slate-600';
+      });
+
+      const box = document.getElementById('platform-feedback-box');
+      if (state.activePlatformFeed === 'bytedance' && !rule.bytedance) {
+        box.innerHTML = `
+          <div class="p-4 rounded-xl bg-rose-50 border border-rose-200 text-center space-y-1.5">
+            <i data-lucide="lock" class="w-5 h-5 text-rose-600 mx-auto"></i>
+            <div class="text-xs font-bold text-rose-900">字节公益平台已锁定</div>
+            <p class="text-[11px] text-rose-700">「${escapeHtml(state.task.project)}」仅在腾讯公益上线，系统已拦截字节公益文稿生成，避免误投。</p>
+          </div>
+        `;
+        if (window.lucide) lucide.createIcons();
+        return;
+      }
+
+      const platformName = state.activePlatformFeed === 'tencent' ? '腾讯公益' : '字节公益';
+      const owner = state.activePlatformFeed === 'tencent' ? '后期审核角色' : '前期创作角色';
+      const firstFact = state.evidences[0] ? state.evidences[0].fact : state.task.summary;
+      const draft = `【${platformName}项目进展反馈｜${state.task.project}】\n时间：${state.task.date}\n地点：兴隆县${state.task.village}\n\n本期活动简报：${state.task.summary}\n现场温暖瞬间：${firstFact}。感谢各位爱心网友对兴隆县七彩慈善发展中心的信任与支持，我们将继续做好每一场一线服务与透明反馈。`;
+
+      box.innerHTML = `
+        <div class="text-[11px] text-slate-500 flex items-center justify-between">
+          <span>对接人：${owner}</span>
+          <button type="button" id="btn-copy-pfeed" class="text-teal-700 hover:underline font-medium">一键复制反馈稿</button>
+        </div>
+        <textarea id="pfeed-textarea" rows="5" class="w-full rounded-xl border border-slate-200 p-2.5 text-xs text-slate-700 leading-relaxed focus:outline-none focus:border-teal-600">${escapeHtml(draft)}</textarea>
+      `;
+
+      document.getElementById('btn-copy-pfeed').addEventListener('click', () => {
+        copyText(document.getElementById('pfeed-textarea').value, `已复制${platformName}项目反馈稿`);
+      });
+    }
+
+    function exportScriptMarkdown() {
+      const ang = state.angles.find(a => a.id === state.selectedAngleId);
+      let md = `# ${state.task.project} · 分镜脚本与送审单\n\n`;
+      md += `- **模式**：${state.task.mode}\n- **日期与地点**：${state.task.date} ｜ ${state.task.village}\n- **选定角度**：${ang ? ang.title : '自定义'}\n\n`;
+      md += `## 分镜脚本\n\n| 镜号 | 时长 | 画面描述 | 素材出处 | 状态 | 原声/旁白 | 字幕 |\n|---|---|---|---|---|---|---|\n`;
+      state.shots.forEach((s, i) => {
+        md += `| #${i + 1} | ${s.duration}s | ${s.visual} | ${s.assetRef} | ${s.status} | ${s.narration} | ${s.subtitle} |\n`;
+      });
+      md += `\n## 送审风控记录\n\n`;
+      state.compliance.forEach(c => {
+        md += `- **[${c.status}]** ${c.title}：${c.desc}\n`;
+      });
+      downloadFile(`${state.task.date}_${state.task.village}_${state.task.project}_脚本.md`, md, 'text/markdown;charset=utf-8');
+      showToast('已导出可编辑 Markdown 脚本');
+    }
+
+    // ======================== MODULE 3: ROUGH CUT ========================
+    function renderRoughCut() {
+      window.WorkflowCore?.normalize(state.shots);
+      if (!state.shots.length) {
+        generateCandidateAngles();
+      }
+      if (state.selectedClipIndex >= state.shots.length) {
+        state.selectedClipIndex = 0;
+      }
+
+      const totalSec = state.shots.reduce((sum, s) => sum + (Number(s.duration) || 4), 0);
+      document.getElementById('timeline-total-badge').textContent = `总时长 ${totalSec}s · ${state.shots.length} 镜`;
+
+      let cursor = 0;
+      const trackVideo = document.getElementById('track-video');
+      const trackSub = document.getElementById('track-subtitle');
+      const trackAlert = document.getElementById('track-alert');
+
+      trackVideo.innerHTML = '';
+      trackSub.innerHTML = '';
+      trackAlert.innerHTML = '';
+
+      state.shots.forEach((s, idx) => {
+        const dur = Number(s.duration) || 4;
+        const start = cursor;
+        const end = cursor + dur;
+        cursor = end;
+        const flexGrow = Math.max(1, dur);
+        const isSel = idx === state.selectedClipIndex;
+
+        const vBlock = document.createElement('button');
+        vBlock.type = 'button';
+        vBlock.style.flex = `${flexGrow} 1 0%`;
+        vBlock.className = `text-left p-2 rounded-lg border transition overflow-hidden ${isSel ? 'bg-teal-700 text-white border-teal-800 ring-2 ring-teal-300' : 'bg-teal-50 text-teal-950 border-teal-200 hover:bg-teal-100'}`;
+        vBlock.innerHTML = `
+          <div class="flex items-center justify-between text-[10px] font-mono opacity-85">
+            <span>#${idx + 1} (${dur}s)</span>
+            <span>${formatMMSS(start)}-${formatMMSS(end)}</span>
+          </div>
+          <div class="text-[11px] font-semibold truncate mt-0.5">${escapeHtml(s.assetRef)}</div>
+        `;
+        vBlock.addEventListener('click', () => {
+          stopPlayback();
+          state.selectedClipIndex = idx;
+          renderRoughCut();
+        });
+        trackVideo.appendChild(vBlock);
+
+        const sBlock = document.createElement('button');
+        sBlock.type = 'button';
+        sBlock.style.flex = `${flexGrow} 1 0%`;
+        sBlock.className = `text-left p-2 rounded-lg border text-[11px] truncate transition ${isSel ? 'bg-amber-100 border-amber-400 text-amber-950 font-semibold' : 'bg-amber-50/70 border-amber-200 text-amber-900 hover:bg-amber-100'}`;
+        sBlock.textContent = s.subtitle || '（无字幕）';
+        sBlock.addEventListener('click', () => {
+          stopPlayback();
+          state.selectedClipIndex = idx;
+          renderRoughCut();
+        });
+        trackSub.appendChild(sBlock);
+
+        const aBlock = document.createElement('div');
+        aBlock.style.flex = `${flexGrow} 1 0%`;
+        const alertCls = s.status === '待补拍' ? 'bg-amber-100 border-amber-300 text-amber-900'
+          : s.status === '换用' ? 'bg-rose-100 border-rose-300 text-rose-900'
+          : 'bg-emerald-50 border-emerald-200 text-emerald-800';
+        aBlock.className = `p-1.5 rounded-lg border text-[11px] text-center font-medium truncate ${alertCls}`;
+        aBlock.textContent = s.status === '已有素材' ? '✓ 正常' : `⚠ ${s.status}`;
+        trackAlert.appendChild(aBlock);
+      });
+
+      renderPreviewMonitor();
+      renderClipInspector();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderPreviewMonitor() {
+      const s = state.shots[state.selectedClipIndex];
+      if (!s) return;
+      const totalSec = state.shots.reduce((sum, x) => sum + (Number(x.duration) || 4), 0);
+      let startSec = 0;
+      for (let i = 0; i < state.selectedClipIndex; i++) {
+        startSec += Number(state.shots[i].duration) || 4;
+      }
+
+      document.getElementById('player-timecode').textContent = `${formatMMSS(startSec)} / ${formatMMSS(totalSec)}`;
+      document.getElementById('preview-clip-badge').textContent = `镜 ${state.selectedClipIndex + 1} / ${state.shots.length} (${s.duration}s)`;
+      const statusBadge = document.getElementById('preview-status-badge');
+      statusBadge.textContent = s.status;
+      statusBadge.className = s.status === '已有素材' ? 'px-2 py-0.5 rounded bg-emerald-600/90 text-white'
+        : s.status === '待补拍' ? 'px-2 py-0.5 rounded bg-amber-600/90 text-white'
+        : 'px-2 py-0.5 rounded bg-rose-600/90 text-white';
+
+      document.getElementById('preview-file-chip').querySelector('span').textContent = s.assetRef;
+      document.getElementById('preview-visual').textContent = s.visual;
+      document.getElementById('preview-audio-tag').textContent = `${s.audioType}：${s.narration}`;
+      document.getElementById('preview-subtitle').textContent = s.subtitle || '（无字幕）';
+      window.mediaWorkflow?.decoratePreview(s);
+    }
+
+    function renderClipInspector() {
+      const idx = state.selectedClipIndex;
+      const s = state.shots[idx];
+      if (!s) return;
+      document.getElementById('inspector-title').textContent = `片段微调 · 第 ${idx + 1} 镜`;
+      document.getElementById('clip-inspector-body').innerHTML = `
+        <div>
+          <label class="block text-slate-500 mb-1">原片文件与时码定位</label>
+          <input id="insp-ref" type="text" value="${escapeHtml(s.assetRef)}" class="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 font-mono text-xs" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-slate-500 mb-1">片段时长（秒）</label>
+            <input id="insp-dur" type="number" min="2" max="30" value="${s.duration}" class="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 font-mono text-xs" />
+          </div>
+          <div>
+            <label class="block text-slate-500 mb-1">素材状态</label>
+            <select id="insp-status" class="w-full rounded-lg border border-slate-200 px-2 py-1.5 text-xs bg-white">
+              <option value="已有素材" ${s.status === '已有素材' ? 'selected' : ''}>已有素材</option>
+              <option value="待补拍" ${s.status === '待补拍' ? 'selected' : ''}>待补拍</option>
+              <option value="换用" ${s.status === '换用' ? 'selected' : ''}>换用(风控)</option>
+            </select>
+          </div>
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-slate-500 mb-1">字幕文本（同步写入导出 SRT）</label>
+          <input id="insp-sub" type="text" value="${escapeHtml(s.subtitle)}" class="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs" />
+        </div>
+      `;
+
+      document.getElementById('insp-ref').addEventListener('input', e => { s.assetRef = e.target.value; renderPreviewMonitor(); });
+      document.getElementById('insp-dur').addEventListener('change', e => { s.duration = Math.max(2, Number(e.target.value) || 4); renderRoughCut(); renderScriptTable(); });
+      document.getElementById('insp-status').addEventListener('change', e => { s.status = e.target.value; renderRoughCut(); renderScriptTable(); });
+      document.getElementById('insp-sub').addEventListener('input', e => { s.subtitle = e.target.value; renderPreviewMonitor(); renderScriptTable(); });
+      window.mediaWorkflow?.decorateInspector(s);
+    }
+
+    function stopPlayback() {
+      state.isPlaying = false;
+      clearInterval(state.playTimer);
+      state.playTimer = null;
+      const lbl = document.getElementById('play-btn-label');
+      if (lbl) lbl.textContent = '播放粗剪预览';
+    }
+
+    function togglePlayback() {
+      if (state.isPlaying) {
+        stopPlayback();
+        return;
+      }
+      state.isPlaying = true;
+      document.getElementById('play-btn-label').textContent = '暂停预览';
+      let stepCount = 0;
+      clearInterval(state.playTimer);
+      state.playTimer = setInterval(() => {
+        stepCount++;
+        const curDur = Math.min(3, Number(state.shots[state.selectedClipIndex]?.duration) || 3);
+        if (stepCount >= curDur) {
+          stepCount = 0;
+          if (state.selectedClipIndex < state.shots.length - 1) {
+            state.selectedClipIndex++;
+            renderRoughCut();
+          } else {
+            state.selectedClipIndex = 0;
+            renderRoughCut();
+            stopPlayback();
+            showToast('粗剪预览播放完毕');
+          }
+        }
+      }, 900);
+    }
+
+    function exportSRT() {
+      let cursor = 0;
+      const lines = state.shots.map((s, idx) => {
+        const start = cursor;
+        const end = cursor + (Number(s.duration) || 4);
+        cursor = end;
+        return `${idx + 1}\n${formatSRTTime(start)} --> ${formatSRTTime(end)}\n${s.subtitle || s.narration}\n`;
+      });
+      downloadFile(`${state.task.date}_${state.task.village}_粗剪字幕.srt`, lines.join('\n'), 'text/plain;charset=utf-8');
+      showToast('已导出标准 .SRT 字幕，可直接拖入剪映');
+    }
+
+    function exportTimecodeCSV() {
+      let cursor = 0;
+      const rows = [['镜号', '起止时间', '时长(秒)', '原片定位', '状态', '字幕文本', '备选建议']];
+      state.shots.forEach((s, idx) => {
+        const start = cursor;
+        const end = cursor + (Number(s.duration) || 4);
+        cursor = end;
+        rows.push([`#${idx + 1}`, `${formatMMSS(start)}-${formatMMSS(end)}`, s.duration, s.assetRef, s.status, s.subtitle, s.backup || '']);
+      });
+      const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      downloadFile(`${state.task.date}_${state.task.village}_分镜时间码清单.csv`, csv, 'text/csv;charset=utf-8');
+      showToast('已导出分镜时间码清单 CSV');
+    }
+
+    function exportJianyingJSON() {
+      let cursorUs = 0;
+      const videos = [];
+      const texts = [];
+      const videoSegments = [];
+      const textSegments = [];
+      state.shots.forEach((s, idx) => {
+        const durUs = (Number(s.duration) || 4) * 1000000;
+        const vidId = `vid_${idx + 1}`;
+        const txtId = `txt_${idx + 1}`;
+        videos.push({ id: vidId, path: s.assetRef, duration: durUs, status: s.status });
+        texts.push({ id: txtId, content: s.subtitle || '' });
+        videoSegments.push({ material_id: vidId, target_timerange: { start: cursorUs, duration: durUs } });
+        textSegments.push({ material_id: txtId, target_timerange: { start: cursorUs, duration: durUs } });
+        cursorUs += durUs;
+      });
+      const draft = {
+        meta: { app: '七彩慈善AI工作台', project: state.task.project, village: state.task.village, date: state.task.date },
+        canvas_config: { width: 1080, height: 1920, ratio: '9:16' },
+        duration: cursorUs,
+        materials: { videos, texts },
+        tracks: [
+          { type: 'video', segments: videoSegments },
+          { type: 'text', segments: textSegments }
+        ]
+      };
+      downloadFile(`draft_content_${state.task.date}.json`, JSON.stringify(draft, null, 2), 'application/json;charset=utf-8');
+      showToast('已导出剪映草稿骨架 JSON');
+    }
+
+    function openFFmpegModal() {
+      const cmds = ['# 1. 按工作台排轨切分各片段并统一为 1080x1920 30fps'];
+      const concatEntries = [];
+      state.shots.forEach((s, idx) => {
+        const fileGuess = (s.assetRef.match(/[\w-]+\.mp4/i) || [`clip_source_${idx + 1}.mp4`])[0];
+        const outClip = `seg_${String(idx + 1).padStart(2, '0')}.mp4`;
+        concatEntries.push(`file '${outClip}'`);
+        cmds.push(`ffmpeg -y -ss 00:00:00 -t ${s.duration} -i "${fileGuess}" -vf "scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2,fps=30" -c:v libx264 -c:a aac ${outClip}`);
+      });
+      cmds.push('\n# 2. 写入拼接清单并合并粗剪成片');
+      cmds.push(`printf "${concatEntries.join('\\n')}\\n" > concat_list.txt`);
+      cmds.push('ffmpeg -y -f concat -safe 0 -i concat_list.txt -c copy rough_merged.mp4');
+      cmds.push('\n# 3. 烧录导出的 SRT 字幕输出最终预览视频');
+      cmds.push(`ffmpeg -y -i rough_merged.mp4 -vf "subtitles=${state.task.date}_${state.task.village}_粗剪字幕.srt" rough_preview.mp4`);
+
+      const fullScript = cmds.join('\n');
+      openModal('FFmpeg 自动粗剪执行命令（同步当前时间线）', `
+        <p class="text-slate-600 mb-2">当前没有绑定真实素材，以下是旧版命令骨架（默认从 0 秒切片），请勿视为已验证的剪辑结果。绑定授权素材后可生成带源片起点的命令：</p>
+        <pre class="bg-slate-900 text-emerald-300 p-3.5 rounded-xl overflow-x-auto text-[11px] leading-relaxed font-mono">${escapeHtml(fullScript)}</pre>
+        <div class="mt-3 flex justify-end">
+          <button type="button" id="btn-copy-ffmpeg" class="px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold">一键复制命令</button>
+        </div>
+      `);
+      document.getElementById('btn-copy-ffmpeg').addEventListener('click', () => copyText(fullScript, '已复制 FFmpeg 粗剪命令'));
+    }
+
+    // ======================== MODULE 4: ASSET INDEX ========================
+    function renderAssetGrid() {
+      const container = document.getElementById('asset-grid');
+      const rawQ = state.assetQuery.trim().toLowerCase();
+      const tokens = rawQ.split(/\s+/).filter(Boolean);
+
+      const filtered = state.assets.filter(a => {
+        if (!tokens.length) return true;
+        const hay = `${a.project} ${a.date} ${a.village} ${a.tags.join(' ')} ${a.summary} ${a.qqAlbumName}`.toLowerCase();
+        return tokens.some(tk => hay.includes(tk));
+      });
+
+      if (!filtered.length) {
+        container.innerHTML = `<div class="col-span-full py-10 text-center text-xs text-slate-400">未检索到匹配的活动素材卡，可点击右上角“登记新活动素材卡”补充。</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(a => {
+        const authCls = a.authStatus.includes('已确认') ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-800 border-amber-200';
+        return `
+          <div class="rounded-2xl border border-slate-200 bg-white p-4 flex flex-col justify-between gap-3 hover:border-teal-300 transition shadow-xs">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-teal-50 text-teal-800 border border-teal-100">${escapeHtml(a.project)}</span>
+                <span class="text-[11px] font-mono text-slate-500">${escapeHtml(a.date)}</span>
+              </div>
+              <h3 class="text-sm font-bold text-slate-900">${escapeHtml(a.village)} · ${a.clipsCount} 段素材</h3>
+              <p class="text-xs text-slate-600 leading-relaxed">${escapeHtml(a.summary)}</p>
+              <div class="flex flex-wrap gap-1">
+                ${a.tags.map(tg => `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px]">#${escapeHtml(tg)}</span>`).join('')}
+              </div>
+            </div>
+
+            <div class="space-y-2 pt-2 border-t border-slate-100 text-[11px]">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2 py-0.5 rounded border ${authCls} font-medium">${escapeHtml(a.authStatus)}</span>
+              </div>
+              <div class="p-2 rounded-lg bg-slate-50 border border-slate-100 space-y-1 font-mono text-[10px] text-slate-600">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="truncate">QQ群相册(${escapeHtml(a.qqAlbumId)})：${escapeHtml(a.qqAlbumName)}</span>
+                  <button type="button" data-copy-qq="${escapeHtml(a.qqAlbumName)}" class="copy-qq-btn text-teal-700 hover:underline shrink-0">复制名</button>
+                </div>
+                <div class="flex items-center justify-between gap-1">
+                  <span class="truncate">硬盘：${escapeHtml(a.diskPath)}</span>
+                  <button type="button" data-copy-disk="${escapeHtml(a.diskPath)}" class="copy-disk-btn text-teal-700 hover:underline shrink-0">复制路径</button>
+                </div>
+              </div>
+              <button type="button" data-rework-id="${a.id}" class="rework-asset-btn w-full py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="repeat" class="w-3.5 h-3.5"></i> 送入脚本引擎做存量二创
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.copy-qq-btn').forEach(btn => {
+        btn.addEventListener('click', () => copyText(btn.dataset.copyQq, '已复制自行登记的相册名'));
+      });
+      container.querySelectorAll('.copy-disk-btn').forEach(btn => {
+        btn.addEventListener('click', () => copyText(btn.dataset.copyDisk, '已复制本地硬盘素材路径'));
+      });
+      container.querySelectorAll('.rework-asset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = state.assets.find(x => x.id === btn.dataset.reworkId);
+          if (!item) return;
+          state.task.project = item.project;
+          state.task.mode = '非活动日存量二创';
+          state.task.date = item.date;
+          state.task.village = item.village;
+          state.task.summary = `[存量二创来源：${item.date} ${item.village}] ${item.summary}`;
+          state.evidences = [
+            { id: 'H1', ref: `${item.qqAlbumName} / 主视频01`, fact: item.summary, quote: '请核对原片原声片段，勿将旧画面描述为本场实拍', isHistorical: true, hasWatermark: false, unverifiedQuote: false }
+          ];
+          syncTaskInputs();
+          renderPlatformRuleBox();
+          renderEvidenceList();
+          generateCandidateAngles();
+          switchTab('script');
+          showToast(`已载入「${item.village}」存量素材并切换至二创模式`);
+        });
+      });
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function openAddAssetModal() {
+      openModal('登记新活动素材索引卡', `
+        <form id="add-asset-form" class="space-y-3">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-slate-600 mb-1">公益项目</label>
+              <select id="na-project" class="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 bg-white">
+                <option value="福满院饺子宴">福满院饺子宴</option>
+                <option value="关爱老人系列">关爱老人系列</option>
+                <option value="我要上学">我要上学</option>
+                <option value="阳光小屋">阳光小屋</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-slate-600 mb-1">活动日期</label>
+              <input id="na-date" type="date" value="" required class="w-full rounded-lg border border-slate-200 px-2.5 py-1.5" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-slate-600 mb-1">村镇地点</label>
+              <input id="na-village" type="text" required placeholder="填写已获准处理的活动地点" class="w-full rounded-lg border border-slate-200 px-2.5 py-1.5" />
+            </div>
+            <div>
+              <label class="block text-slate-600 mb-1">标签（空格分隔）</label>
+              <input id="na-tags" type="text" placeholder="饺子宴 志愿者 村书记" class="w-full rounded-lg border border-slate-200 px-2.5 py-1.5" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-slate-600 mb-1">当场亮点摘要</label>
+            <textarea id="na-summary" rows="2" required placeholder="记录当场核心人数、特色人物或温暖瞬间" class="w-full rounded-lg border border-slate-200 p-2"></textarea>
+          </div>
+          <div>
+            <label class="block text-slate-600 mb-1">相册名（自行登记）</label>
+            <input id="na-qq" type="text" placeholder="填写自行管理的相册名称" class="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 font-mono" />
+          </div>
+          <div>
+            <label class="block text-slate-600 mb-1">本地硬盘路径</label>
+            <input id="na-disk" type="text" placeholder="由你自行填写，不预置本机路径" class="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 font-mono" />
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" id="btn-cancel-na" class="px-3.5 py-2 rounded-xl border border-slate-200 text-slate-600">取消</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-semibold">保存素材卡</button>
+          </div>
+        </form>
+      `);
+      document.getElementById('btn-cancel-na').addEventListener('click', closeModal);
+      document.getElementById('add-asset-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const village = document.getElementById('na-village').value.trim();
+        const date = document.getElementById('na-date').value;
+        state.assets.unshift({
+          id: 'A_' + Date.now(),
+          project: document.getElementById('na-project').value,
+          date,
+          village,
+          tags: document.getElementById('na-tags').value.trim().split(/\s+/).filter(Boolean),
+          summary: document.getElementById('na-summary').value.trim(),
+          qqAlbumId: '',
+          qqAlbumName: document.getElementById('na-qq').value.trim() || `${date.replace(/-/g, '')}_${village}`,
+          diskPath: document.getElementById('na-disk').value.trim() || '',
+          authStatus: '待核实授权',
+          clipsCount: 0
+        });
+        closeModal();
+        renderAssetGrid();
+        showToast(`已登记「${village}」素材索引卡`);
+      });
+    }
+
+    // ======================== MODAL HELPERS ========================
+    function openModal(title, html) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = html;
+      const backdrop = document.getElementById('modal-backdrop');
+      backdrop.classList.remove('hidden');
+      backdrop.classList.add('flex');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeModal() {
+      const backdrop = document.getElementById('modal-backdrop');
+      backdrop.classList.add('hidden');
+      backdrop.classList.remove('flex');
+    }
+
+    function syncTaskInputs() {
+      document.getElementById('task-project').value = state.task.project;
+      document.getElementById('task-mode').value = state.task.mode;
+      document.getElementById('task-date').value = state.task.date;
+      document.getElementById('task-village').value = state.task.village;
+      document.getElementById('task-summary').value = state.task.summary;
+    }
+
+    // ======================== INIT & LISTENERS ========================
+    function init() {
+      // Tab switching
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // Module 1 events
+      document.getElementById('viral-search').addEventListener('input', e => {
+        state.viralQuery = e.target.value;
+        renderViralList();
+      });
+      document.querySelectorAll('.viral-cat-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.viralCat = btn.dataset.cat;
+          document.querySelectorAll('.viral-cat-btn').forEach(b => {
+            const active = b.dataset.cat === state.viralCat;
+            b.className = active
+              ? 'viral-cat-btn px-2.5 py-1 rounded-full text-xs font-medium bg-teal-700 text-white'
+              : 'viral-cat-btn px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200';
+          });
+          renderViralList();
+        });
+      });
+      document.getElementById('btn-fill-sample-viral').addEventListener('click', () => {
+        showToast('公开副本不内置演示数据；请使用自行获授权的素材。');
+      });
+
+      document.getElementById('btn-analyze-external').addEventListener('click', analyzeExternalViral);
+      document.getElementById('btn-copy-outline').addEventListener('click', () => {
+        const o = state.selectedOutline;
+        const txt = `【${o.title}】\n前3秒钩子：${o.hook3s}\n必拍镜头：\n- ${o.shots.join('\n- ')}\n采访追问：\n- ${o.questions.join('\n- ')}`;
+        copyText(txt, '已复制拍摄与采访提纲');
+      });
+      document.getElementById('btn-send-to-script').addEventListener('click', () => {
+        const o = state.selectedOutline;
+        if (PROJECT_PLATFORM_RULES[o.category]) {
+          state.task.project = o.category;
+        }
+        state.task.summary = `参考爆款结构「${o.title}」｜开场钩子：${o.hook3s}`;
+        syncTaskInputs();
+        renderPlatformRuleBox();
+        generateCandidateAngles();
+        switchTab('script');
+        showToast('已将爆款拍摄提纲带入脚本引擎');
+      });
+
+      // Module 2 events
+      document.getElementById('task-project').addEventListener('change', e => {
+        state.task.project = e.target.value;
+        renderPlatformRuleBox();
+        generateCandidateAngles();
+      });
+      document.getElementById('task-mode').addEventListener('change', e => {
+        state.task.mode = e.target.value;
+        updateStatusBar();
+        generateCandidateAngles();
+      });
+      document.getElementById('task-date').addEventListener('change', e => { state.task.date = e.target.value; });
+      document.getElementById('task-village').addEventListener('input', e => { state.task.village = e.target.value; });
+      document.getElementById('task-summary').addEventListener('input', e => { state.task.summary = e.target.value; });
+
+      document.getElementById('btn-add-evidence').addEventListener('click', () => {
+        state.evidences.push({
+          id: 'E_' + Date.now(),
+          ref: '待指定素材与时码',
+          fact: '请填写现场观察到的具体动作或细节',
+          quote: '原声记录（如无原声请写无）',
+          isHistorical: false,
+          hasWatermark: false,
+          unverifiedQuote: false
+        });
+        renderEvidenceList();
+      });
+
+      document.getElementById('btn-load-a03-sample').addEventListener('click', () => {
+        showToast('公开副本不内置演示数据；请使用自行获授权的素材。');
+      });
+
+      document.getElementById('btn-generate-angles').addEventListener('click', generateCandidateAngles);
+      document.getElementById('btn-add-shot').addEventListener('click', () => {
+        state.shots.push({
+          seq: state.shots.length + 1,
+          duration: 5,
+          visual: '新增镜头：请点击此处直接编辑画面描述',
+          assetRef: '待指定原片',
+          status: '待补拍',
+          audioType: '旁白',
+          narration: '请补充旁白或原声',
+          subtitle: '新增字幕',
+          backup: '可替换为活动全景'
+        });
+        renderScriptTable();
+      });
+      document.getElementById('btn-export-md').addEventListener('click', exportScriptMarkdown);
+      document.getElementById('btn-send-to-roughcut').addEventListener('click', () => {
+        state.selectedClipIndex = 0;
+        switchTab('roughcut');
+        showToast('已将分镜脚本同步至智能粗剪时间线');
+      });
+
+      document.querySelectorAll('.pfeed-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activePlatformFeed = btn.dataset.pfeed;
+          renderPlatformFeedback();
+        });
+      });
+
+      // Module 3 events
+      document.getElementById('btn-play-toggle').addEventListener('click', togglePlayback);
+      document.getElementById('btn-prev-clip').addEventListener('click', () => {
+        stopPlayback();
+        state.selectedClipIndex = Math.max(0, state.selectedClipIndex - 1);
+        renderRoughCut();
+      });
+      document.getElementById('btn-next-clip').addEventListener('click', () => {
+        stopPlayback();
+        state.selectedClipIndex = Math.min(state.shots.length - 1, state.selectedClipIndex + 1);
+        renderRoughCut();
+      });
+      document.getElementById('btn-move-left').addEventListener('click', () => {
+        const i = state.selectedClipIndex;
+        if (i <= 0) return;
+        [state.shots[i - 1], state.shots[i]] = [state.shots[i], state.shots[i - 1]];
+        state.selectedClipIndex = i - 1;
+        renderRoughCut();
+        renderScriptTable();
+      });
+      document.getElementById('btn-move-right').addEventListener('click', () => {
+        const i = state.selectedClipIndex;
+        if (i >= state.shots.length - 1) return;
+        [state.shots[i + 1], state.shots[i]] = [state.shots[i], state.shots[i + 1]];
+        state.selectedClipIndex = i + 1;
+        renderRoughCut();
+        renderScriptTable();
+      });
+      document.getElementById('btn-export-srt').addEventListener('click', exportSRT);
+      document.getElementById('btn-export-csv').addEventListener('click', exportTimecodeCSV);
+      document.getElementById('btn-show-ffmpeg').addEventListener('click', openFFmpegModal);
+      document.getElementById('btn-export-jianying').addEventListener('click', exportJianyingJSON);
+
+      // Module 4 events
+      document.getElementById('asset-nl-search').addEventListener('input', e => {
+        state.assetQuery = e.target.value;
+        renderAssetGrid();
+      });
+      document.getElementById('btn-clear-asset-search').addEventListener('click', () => {
+        state.assetQuery = '';
+        document.getElementById('asset-nl-search').value = '';
+        renderAssetGrid();
+      });
+      document.querySelectorAll('.nl-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.assetQuery = btn.dataset.q;
+          document.getElementById('asset-nl-search').value = btn.dataset.q;
+          renderAssetGrid();
+        });
+      });
+      document.getElementById('btn-open-add-asset').addEventListener('click', openAddAssetModal);
+
+      // Modal close
+      document.getElementById('btn-close-modal').addEventListener('click', closeModal);
+      document.getElementById('modal-backdrop').addEventListener('click', e => {
+        if (e.target.id === 'modal-backdrop') closeModal();
+      });
+
+      // Initial renders
+      renderViralList();
+      renderOutlineCard();
+      renderPlatformRuleBox();
+      renderEvidenceList();
+      generateCandidateAngles();
+      renderAssetGrid();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+  <script src="assets/workspace.js"></script>
+  <script src="assets/workflow-core.js"></script>
+  <script src="assets/media-workflow.js"></script>
+  <script src="assets/copy-feedback.js"></script>
+  <script src="assets/acceptance.js"></script>
+</body>
+</html>
