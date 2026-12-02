@@ -90,6 +90,13 @@
     s.taxonomyRevision = 2;
     return s;
   }
+  function visibleTypes(s, categoryId) {
+    const ids = empty().activityTypes.map((t) => t.id);
+    const rank = (t) => (ids.includes(t.id) ? ids.indexOf(t.id) : ids.length);
+    return s.activityTypes
+      .filter((t) => t.categoryId === categoryId && !t.legacy)
+      .sort((a, b) => rank(a) - rank(b));
+  }
   function creativeBrief(a) {
     if (a.typeId === "school-verification-visit")
       return {
@@ -287,6 +294,7 @@
     empty,
     migrate,
     creativeBrief,
+    visibleTypes,
     task,
     invalidate,
     reviewIssues,

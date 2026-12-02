@@ -185,8 +185,10 @@
       ) +
       (!cat
         ? `<div class="grid three">${D.categories.map((c) => `<button class="card category ${c.color}" data-action="category" data-id="${c.id}"><span class="symbol">${icon(c.icon)}</span><h2>${c.name}</h2><p>${c.types.join(" · ")}<br>支持自定义活动类型</p></button>`).join("")}</div>`
-        : `<div class="actions">${btn("← 返回三大分类", "categories")} ${badge(cat.name, "green")}</div><div class="section-title"><h2>选择活动类型</h2>${btn("+ 自定义活动类型", "new-type")}</div><div class="grid three">${data.activityTypes
-            .filter((t) => t.categoryId === category && !t.legacy)
+        : `<div class="actions">${btn("← 返回三大分类", "categories")} ${badge(cat.name, "green")}</div><div class="section-title"><h2>选择活动类型</h2>${btn("+ 自定义活动类型", "new-type")}</div><div class="grid three">${D.visibleTypes(
+            data,
+            category,
+          )
             .map(
               (t) =>
                 `<button class="card category ${cat.color}" style="min-height:100px" data-action="type" data-id="${t.id}"><h2>${esc(t.name)}</h2><p>${data.activities.filter((a) => a.typeId === t.id).length} 个具体活动 ${icon("arrow-right")}</p></button>`,

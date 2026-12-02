@@ -124,3 +124,16 @@ test("village-name content concerns place names and sources, not a personal port
   assert.equal(D.template(a)[0].text, "村名与资料出处");
   assert.doesNotMatch(b.topic, /一餐饭|个人|村民/);
 });
+
+test("migrated cards retain canonical order with custom types last", () => {
+  const s = old();
+  D.migrate(s);
+  assert.deepEqual(
+    D.visibleTypes(s, "elder").map((t) => t.name),
+    ["福满院饺子宴", "村书记采访", "村名介绍", "慰问与物资帮扶"],
+  );
+  assert.deepEqual(
+    D.visibleTypes(s, "school").map((t) => t.name),
+    ["阳光小屋", "毕业季活动", "核实走访", "游学活动"],
+  );
+});
